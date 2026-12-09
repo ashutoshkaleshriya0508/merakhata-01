@@ -1,0 +1,33 @@
+package com.book.mykhata.data.local.dao
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import com.book.mykhata.data.local.entity.PersonEntity
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface PersonDao {
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPerson(person: PersonEntity)
+
+    @Update
+    suspend fun updatePerson(person: PersonEntity)
+
+    @Query("""
+        SELECT * FROM persons
+        WHERE isDeleted = 0
+        ORDER BY name ASC
+    """)
+    fun getAllPersons(): Flow<List<PersonEntity>>
+
+    @Query("SELECT * FROM persons WHERE id = :personId LIMIT 1")
+    suspend fun getPersonById(personId: String): PersonEntity?
+
+    @Query("UPDATE persons SET isDeleted = 1, updatedAt = :updatedAt WHERE id = :personId")
+    suspend fun softDeletePerson(personId: String, updatedAt: Long = System.currentTimeMillis())
+}

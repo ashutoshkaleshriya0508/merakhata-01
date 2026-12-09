@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Brand Colors -->
+    <color name="primary">#DCE7F9</color>
+    <color name="primary_dark">#C9D9F2</color>
+    <color name="secondary">#E8EEFA</color>
+
+    <!-- Text Colors -->
+    <color name="text_primary">#374151</color>
+    <color name="text_secondary">#8A94A6</color>
+    <color name="text_hint">#B0B8C5</color>
+    <color name="text_white">#FFFFFF</color>
+
+    <!-- Background Colors -->
+    <color name="primary_background">#E8EEFA</color>
+    <color name="background">#F5F7FB</color>
+    <color name="card_background">#FFFFFF</color>
+    <color name="divider">#E9EDF3</color>
+
+    <!-- Financial Colors -->
+    <color name="receive">#2E7D32</color>
+    <color name="receive_background">#E8F5E9</color>
+
+    <color name="pay">#C65D5D</color>
+    <color name="pay_background">#FCE8E8</color>
+
+</resources>

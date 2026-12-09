@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="hi">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="theme-color" content="#173d32">
+ <title>Mera Khata</title>
+ <style>
+  :root{--green:#173d32;--green2:#285847;--bg:#f4f7f5;--ink:#18231e;--muted:#64736b;--line:#e1e9e4;--red:#b33b36;--white:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+  header{background:var(--green);color:white;padding:18px 16px 22px;border-radius:0 0 22px 22px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .brand{font-size:22px;font-weight:800}
+  .sub{font-size:12px;color:#d2e2d8;margin-top:3px}
+  button,select,input{font:inherit}
+  button{border:0;border-radius:12px;padding:11px 14px;background:var(--green);color:#fff;font-weight:650;cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ab9a0;outline-offset:2px}
+  .lang{background:#ffffff20;border:1px solid #ffffff55;padding:8px 10px}
+  .net{margin-top:20px;font-size:13px;color:#d4e4da}
+  .total{font-size:32px;font-weight:800;margin:3px 0 12px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--green2);padding:12px;border-radius:13px}
+  .stat small{display:block;color:#d5e5dc}
+  .stat b{font-size:20px}
+  main{padding:16px;max-width:760px;margin:auto}
+  .section{font-weight:800;font-size:18px;margin:18px 0 10px}
+  .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .tile{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;text-align:left;color:var(--ink);min-height:82px}
+  .tile span{display:block;font-size:22px;margin-bottom:5px}
+  .tile small{color:var(--muted)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  .toolbar button{background:white;color:var(--green);border:1px solid var(--line);padding:9px 12px}
+  .toolbar button.active{background:var(--green);color:white}
+  .entry{background:white;border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;gap:10px}
+  .entry small{display:block;color:var(--muted);margin-top:3px}
+  .amt{font-weight:800;white-space:nowrap}
+  .plus{color:var(--green)}
+  .minus{color:var(--red)}
+  .empty{color:var(--muted);text-align:center;background:white;padding:22px;border-radius:14px}
+  .fab{position:fixed;right:20px;bottom:22px;border-radius:50%;width:58px;height:58px;font-size:28px;box-shadow:0 5px 18px #173d3240;z-index:5}
+  .note{font-size:12px;color:var(--muted);line-height:1.5;margin:16px 2px 80px}
+  dialog{border:0;border-radius:18px;width:min(94%,480px);padding:0;box-shadow:0 15px 60px #0004}
+  dialog::backdrop{background:#101a16a8}
+  .modal{padding:18px}
+  .modal h2{margin:0 0 14px}
+  .field{margin:11px 0}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+  .field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}
+  .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .secondary{background:#edf2ee;color:var(--green)}
+  footer{padding:12px 16px 30px;text-align:center;color:var(--muted);font-size:12px}
+  @media(min-width:600px){.tiles{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:360px){.stat b{font-size:17px}.total{font-size:28px}.top{align-items:flex-start}}
+  .lockScreen{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:center;justify-content:center;padding:22px}
+  .lockCard{background:white;border:1px solid var(--line);border-radius:20px;padding:22px;width:min(100%,380px);box-shadow:0 12px 40px #10251a18}
+  .lockCard h2{margin:4px 0 8px}
+  .lockCard p{color:var(--muted);font-size:14px;line-height:1.5}
+  .lockCard input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;font-size:24px;letter-spacing:10px;text-align:center}
+  .lockCard button{width:100%;margin-top:12px}
+  .lockError{color:var(--red);min-height:20px;font-size:13px;margin-top:8px}
+ </style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">📒 Mera Khata</div><div class="sub" id="tagline">आपका निजी हिसाब-किताब</div></div><button class="lang" id="langBtn" type="button">हिंदी / EN</button></div>
+ <div class="net" id="netLabel">कुल बकाया / Net Balance</div><div class="total" id="netTotal">₹0.00</div>
+ <div class="stats"><div class="stat"><small id="lenaLabel">कुल लेना / To Receive</small><b id="lena">₹0.00</b></div><div class="stat"><small id="denaLabel">कुल देना / To Pay</small><b id="dena">₹0.00</b></div></div>
+</header>
+<main>
+ <div class="section" id="quickTitle">त्वरित विकल्प / Quick Actions</div>
+ <div class="tiles">
+  <button class="tile" type="button" onclick="openForm('LENA')"><span>📥</span><b id="tileLena">लेना / To Receive</b><small id="tileLenaSub">किसी से पैसा लेना</small></button>
+  <button class="tile" type="button" onclick="openForm('DENA')"><span>📤</span><b id="tileDena">देना / To Pay</b><small id="tileDenaSub">किसी को पैसा देना</small></button>
+  <button class="tile" type="button" onclick="openForm('AAMDANI')"><span>💰</span><b id="tileIncome">आमदनी / Income</b><small id="tileIncomeSub">पैसा आया</small></button>
+  <button class="tile" type="button" onclick="openForm('KHARCH')"><span>🧾</span><b id="tileExpense">खर्च / Expense</b><small id="tileExpenseSub">पैसा खर्च हुआ</small></button>
+ </div>
+ <div class="section" id="entriesTitle">लेन-देन / Transactions</div>
+ <div class="toolbar"><button class="active" data-filter="ALL" id="allBtn" type="button" onclick="setFilter('ALL')">सभी / All</button><button data-filter="PERSONAL" id="personalBtn" type="button" onclick="setFilter('PERSONAL')">Personal</button><button data-filter="SHOP" id="shopBtn" type="button" onclick="setFilter('SHOP')">दुकान / Shop</button></div>
+ <div id="entries"></div>
+ <div class="section" id="backupTitle">डेटा सुरक्षा / Data Safety</div>
+ <div class="toolbar"><button type="button" onclick="backup()">⬇ Backup डाउनलोड</button><button type="button" onclick="document.getElementById('restoreFile').click()">⬆ Restore</button><button type="button" onclick="changePin()">🔒 PIN बदलें / Change PIN</button><input id="restoreFile" type="file" accept="application/json,.json" hidden onchange="restore(event)"></div>
+ <p class="note" id="backupNote">आपकी एंट्री इस ब्राउज़र के इस मोबाइल में सेव होती हैं। Backup डाउनलोड करके सुरक्षित रखें। यह शुरुआती संस्करण अभी Google Drive से अपने-आप सिंक नहीं करता। ऐप का डेटा साफ़ करने या ब्राउज़र बदलने से पहले Backup लें।</p>
+</main>
+<button class="fab" type="button" onclick="openForm('LENA')" aria-label="Add entry">＋</button>
+<footer id="footerText">Mera Khata • शुरुआती संस्करण</footer>
+
+<dialog id="formDialog"><form class="modal" id="entryForm">
+ <h2 id="formTitle">नई एंट्री / New Entry</h2>
+ <div class="field"><label id="personLabel" for="person">नाम / Name</label><input id="person" maxlength="80" placeholder="नाम / Name" autocomplete="name"></div>
+ <div class="field"><label id="phoneLabel" for="phone">मोबाइल / Mobile (वैकल्पिक)</label><input id="phone" inputmode="tel" maxlength="20" autocomplete="tel"></div>
+ <div class="field"><label id="amountLabel" for="amount">राशि / Amount (₹)</label><input id="amount" type="number" min="0.01" step="0.01" required inputmode="decimal"></div>
+ <div class="field"><label id="descLabel" for="note">विवरण / Note</label><input id="note" maxlength="120"></div>
+ <div class="field"><label id="categoryLabel" for="category">खाता / Account</label><select id="category"><option value="PERSONAL">Personal</option><option value="SHOP">दुकान / Shop</option></select></div>
+ <div class="field"><label id="dateLabel" for="date">तारीख / Date</label><input id="date" type="date" required></div>
+ <div class="actions"><button type="button" class="secondary" onclick="closeForm()" id="cancelBtn">रद्द / Cancel</button><button type="submit" id="saveBtn">सेव / Save</button></div>
+</form></dialog>
+
+<div class="lockScreen" id="lockScreen">
+ <div class="lockCard">
+  <div style="font-size:34px">🔐</div>
+  <h2 id="lockTitle">Mera Khata PIN</h2>
+  <p id="lockHelp">पहली बार उपयोग: अपना 4 अंकों का PIN बनाएँ। अगली बार ऐप खोलने पर यही PIN माँगा जाएगा।</p>
+  <input id="pinInput" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="••••" aria-label="4 digit PIN">
+  <div class="lockError" id="pinError" role="alert"></div>
+  <button id="pinAction" type="button" onclick="handlePin()">PIN सेव करें / Continue</button>
+ </div>
+</div>
+
+<script>
+ 'use strict';
+ const $ = id => document.getElementById(id);
+ const STORAGE_KEYS = {lang:'mk_lang',entries:'mk_entries',salt:'mk_pin_salt',hash:'mk_pin_hash'};
+ let lang = localStorage.getItem(STORAGE_KEYS.lang) || 'hi';
+ let filter = 'ALL';
+ let entries = loadEntries();
+ let currentType = 'LENA';
+ let pinMode = localStorage.getItem(STORAGE_KEYS.hash) ? 'unlock' : 'create';
+ let pendingPin = null;
+
+ function loadEntries(){
+   try{
+     const data = JSON.parse(localStorage.getItem(STORAGE_KEYS.entries) || '[]');
+     return Array.isArray(data) ? data.filter(isValidEntry) : [];
+   }catch{return [];}
+ }
+ function isValidEntry(e){
+   return e && typeof e === 'object' &&
+     typeof e.id === 'string' &&
+     typeof e.person === 'string' &&
+     typeof e.note === 'string' &&
+     Number.isSafeInteger(e.paise) && e.paise > 0 &&
+     ['LENA','DENA','AAMDANI','KHARCH'].includes(e.type) &&
+     ['PERSONAL','SHOP'].includes(e.category) &&
+     typeof e.date === 'string' &&
+     Number.isFinite(e.created);
+ }
+ function getLocalDate(){
+   const date = new Date();
+   const year = date.getFullYear();
+   const month = String(date.getMonth()+1).padStart(2,'0');
+   const day = String(date.getDate()).padStart(2,'0');
+   return `${year}-${month}-${day}`;
+ }
+ function money(paise){
+   return '₹' + (paise/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ }
+ function persist(){
+   localStorage.setItem(STORAGE_KEYS.entries,JSON.stringify(entries));
+ }
+ function esc(value){
+   return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ }
+
+ const words = {
+  hi:{
+   tagline:'आपका निजी हिसाब-किताब',net:'कुल बकाया',lena:'कुल लेना',dena:'कुल देना',quick:'त्वरित विकल्प',
+   receive:'लेना',pay:'देना',income:'आमदनी',expense:'खर्च',receiveSub:'किसी से पैसा लेना',
+   paySub:'किसी को पैसा देना',incomeSub:'पैसा आया',expenseSub:'पैसा खर्च हुआ',transactions:'लेन-देन',
+   all:'सभी',shop:'दुकान',backup:'डेटा सुरक्षा',
+   backupNote:'आपकी एंट्री इस ब्राउज़र में सेव होती हैं। Backup डाउनलोड करके सुरक्षित रखें। यह शुरुआती संस्करण अभी Google Drive से अपने-आप सिंक नहीं करता। ऐप का डेटा साफ़ करने या ब्राउज़र बदलने से पहले Backup लें।',
+   footer:'Mera Khata • शुरुआती संस्करण',new:'नई एंट्री',name:'नाम',phone:'मोबाइल (वैकल्पिक)',
+   amount:'राशि (₹)',note:'विवरण',account:'खाता',date:'तारीख',cancel:'रद्द',save:'सेव',
+   empty:'अभी कोई एंट्री नहीं है। + दबाकर पहली एंट्री जोड़ें।',restoreOk:'Backup सफलतापूर्वक Restore हुआ।',
+   restoreBad:'यह Backup फ़ाइल सही नहीं है।',types:{LENA:'लेना',DENA:'देना',AAMDANI:'आमदनी',KHARCH:'खर्च'}
+  },
+  en:{
+   tagline:'Your personal ledger',net:'Net Balance',lena:'To Receive',dena:'To Pay',quick:'Quick Actions',
+   receive:'To Receive',pay:'To Pay',income:'Income',expense:'Expense',receiveSub:'Money someone owes you',
+   paySub:'Money you owe someone',incomeSub:'Money received',expenseSub:'Money spent',transactions:'Transactions',
+   all:'All',shop:'Shop',backup:'Data Safety',
+   backupNote:'Entries are saved in this browser. Download backups and keep them safe. This starter version does not yet sync automatically with Google Drive. Back up before clearing app data or changing browsers.',
+   footer:'Mera Khata • Starter version',new:'New Entry',name:'Name',phone:'Mobile (optional)',
+   amount:'Amount (₹)',note:'Description',account:'Account',date:'Date',cancel:'Cancel',save:'Save',
+   empty:'No entries yet. Tap + to add your first entry.',restoreOk:'Backup restored successfully.',
+   restoreBad:'This backup file is not valid.',types:{LENA:'To Receive',DENA:'To Pay',AAMDANI:'Income',KHARCH:'Expense'}
+  }
+ };
+ function t(key){return words[lang][key];}
+
+ function render(){
+  const w = words[lang];
+  $('tagline').textContent=w.tagline;
+  $('netLabel').textContent=w.net;
+  $('lenaLabel').textContent=w.lena;
+  $('denaLabel').textContent=w.dena;
+  const lena=entries.filter(e=>e.type==='LENA').reduce((s,e)=>s+e.paise,0);
+  const dena=entries.filter(e=>e.type==='DENA').reduce((s,e)=>s+e.paise,0);
+  $('lena').textContent=money(lena);
+  $('dena').textContent=money(dena);
+  $('netTotal').textContent=money(lena-dena);
+  $('quickTitle').textContent=w.quick;
+  $('tileLena').textContent=w.receive;
+  $('tileDena').textContent=w.pay;
+  $('tileIncome').textContent=w.income;
+  $('tileExpense').textContent=w.expense;
+  $('tileLenaSub').textContent=w.receiveSub;
+  $('tileDenaSub').textContent=w.paySub;
+  $('tileIncomeSub').textContent=w.incomeSub;
+  $('tileExpenseSub').textContent=w.expenseSub;
+  $('entriesTitle').textContent=w.transactions;
+  $('allBtn').textContent=w.all;
+  $('personalBtn').textContent='Personal';
+  $('shopBtn').textContent=w.shop;
+  $('backupTitle').textContent=w.backup;
+  $('backupNote').textContent=w.backupNote;
+  $('footerText').textContent=w.footer;
+  $('formTitle').textContent=w.new;
+  $('personLabel').textContent=w.name;
+  $('phoneLabel').textContent=w.phone;
+  $('amountLabel').textContent=w.amount;
+  $('descLabel').textContent=w.note;
+  $('categoryLabel').textContent=w.account;
+  $('dateLabel').textContent=w.date;
+  $('cancelBtn').textContent=w.cancel;
+  $('saveBtn').textContent=w.save;
+  $('category').options[1].textContent=w.shop;
+
+  document.querySelectorAll('[data-filter]').forEach(button=>{
+   button.classList.toggle('active',button.dataset.filter===filter);
+   button.setAttribute('aria-pressed',String(button.dataset.filter===filter));
+  });
+  const list=entries
+   .filter(e=>filter==='ALL'||e.category===filter)
+   .sort((a,b)=>b.created-a.created);
+  $('entries').innerHTML=list.length ? list.map(e=>`
+   <div class="entry">
+    <div><b>${esc(e.person||w.types[e.type])}</b>
+     <small>${esc(e.note||'')} · ${e.category==='SHOP'?w.shop:'Personal'} · ${esc(e.date)}</small>
+     <small>${w.types[e.type]}</small>
+    </div>
+    <div class="amt ${['LENA','AAMDANI'].includes(e.type)?'plus':'minus'}">${money(e.paise)}</div>
+   </div>`).join('') : `<div class="empty">${w.empty}</div>`;
+ }
+
+ function setFilter(value){filter=value;render();}
+ function openForm(type){
+  currentType=type;
+  $('entryForm').reset();
+  $('date').value=getLocalDate();
+  $('formTitle').textContent=words[lang].types[type]+' / '+words[lang].new;
+  $('formDialog').showModal();
+ }
+ function closeForm(){$('formDialog').close();}
+
+ $('entryForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const amount=Number($('amount').value);
+  if(!Number.isFinite(amount)||amount<=0){
+   $('amount').setCustomValidity(lang==='hi'?'राशि 0 से अधिक होनी चाहिए।':'Amount must be greater than zero.');
+   $('amount').reportValidity();
+   return;
+  }
+  $('amount').setCustomValidity('');
+  const paise=Math.round(amount*100);
+  if(!Number.isSafeInteger(paise)||paise<=0){
+   alert(lang==='hi'?'कृपया सही राशि डालें।':'Please enter a valid amount.');
+   return;
+  }
+  entries.push({
+   id:window.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+   person:$('person').value.trim(),
+   phone:$('phone').value.trim(),
+   note:$('note').value.trim(),
+   paise,
+   type:currentType,
+   category:$('category').value,
+   date:$('date').value,
+   created:Date.now()
+  });
+  persist();
+  closeForm();
+  render();
+ });
+
+ $('langBtn').addEventListener('click',()=>{
+  lang=lang==='hi'?'en':'hi';
+  localStorage.setItem(STORAGE_KEYS.lang,lang);
+  render();
+  if($('lockScreen').style.display!=='none') updatePinScreenText();
+ });
+
+ function updatePinScreenText(){
+  if(pinMode==='create'){
+   $('lockTitle').textContent=lang==='hi'?'अपना PIN बनाएँ':'Create your PIN';
+   $('lockHelp').textContent=lang==='hi'?'पहली बार उपयोग: अपना 4 अंकों का PIN बनाएँ। फिर पुष्टि के लिए वही PIN दोबारा डालें।':'First use: create a 4-digit PIN, then enter it again to confirm.';
+   $('pinAction').textContent=lang==='hi'?'PIN सेव करें':'Save PIN';
+  }else if(pinMode==='confirm'){
+   $('lockTitle').textContent=lang==='hi'?'PIN की पुष्टि करें':'Confirm your PIN';
+   $('lockHelp').textContent=lang==='hi'?'वही 4 अंक दोबारा डालें।':'Enter the same 4 digits again.';
+   $('pinAction').textContent=lang==='hi'?'पुष्टि करें':'Confirm';
+  }else{
+   $('lockTitle').textContent=lang==='hi'?'Mera Khata खोलें':'Unlock Mera Khata';
+   $('lockHelp').textContent=lang==='hi'?'अपना 4 अंकों का PIN डालें।':'Enter your 4-digit PIN.';
+   $('pinAction').textContent=lang==='hi'?'खोलें':'Unlock';
+  }
+ }
+ function setupPinScreen(){
+  pinMode=localStorage.getItem(STORAGE_KEYS.hash)?'unlock':'create';
+  $('lockScreen').style.display='flex';
+  $('pinInput').value='';
+  $('pinError').textContent='';
+  updatePinScreenText();
+ }
+ async function hashPin(pin,salt){
+  if(!window.crypto?.subtle)throw new Error('HTTPS_REQUIRED');
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({
+   name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'
+  },key,256);
+  return Array.from(new Uint8Array(bits)).map(byte=>byte.toString(16).padStart(2,'0')).join('');
+ }
+ async function handlePin(){
+  const pin=$('pinInput').value;
+  if(!/^\d{4}$/.test(pin)){
+   $('pinError').textContent=lang==='hi'?'कृपया 4 अंक का PIN डालें।':'Enter exactly 4 digits.';
+   return;
+  }
+  $('pinError').textContent='';
+  try{
+   if(pinMode==='create'){
+    pendingPin=pin;
+    $('pinInput').value='';
+    pinMode='confirm';
+    updatePinScreenText();
+    return;
+   }
+   if(pinMode==='confirm'){
+    if(pin!==pendingPin){
+     pendingPin=null;
+     pinMode='create';
+     $('pinInput').value='';
+     updatePinScreenText();
+     $('pinError').textContent=lang==='hi'?'दोनों PIN मेल नहीं खाते। फिर से बनाएँ।':'PINs did not match. Start again.';
+     return;
+    }
+    const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(byte=>byte.toString(16).padStart(2,'0')).join('');
+    const hash=await hashPin(pin,salt);
+    localStorage.setItem(STORAGE_KEYS.salt,salt);
+    localStorage.setItem(STORAGE_KEYS.hash,hash);
+    pendingPin=null;
+    $('lockScreen').style.display='none';
+    return;
+   }
+   const salt=localStorage.getItem(STORAGE_KEYS.salt);
+   const savedHash=localStorage.getItem(STORAGE_KEYS.hash);
+   if(salt && savedHash && await hashPin(pin,salt)===savedHash){
+    $('lockScreen').style.display='none';
+    $('pinInput').value='';
+   }else{
+    $('pinInput').value='';
+    $('pinError').textContent=lang==='hi'?'गलत PIN। दोबारा कोशिश करें।':'Incorrect PIN. Try again.';
+   }
+  }catch(error){
+   $('pinError').textContent=lang==='hi'
+    ?'PIN सुरक्षा के लिए ऐप को HTTPS या localhost पर खोलना जरूरी है।'
+    :'PIN setup requires opening the app from HTTPS or localhost.';
+  }
+ }
+ async function changePin(){
+  const old=prompt(lang==='hi'?'मौजूदा 4 अंकों का PIN डालें:':'Enter current 4-digit PIN:');
+  if(old===null)return;
+  try{
+   const salt=localStorage.getItem(STORAGE_KEYS.salt);
+   const savedHash=localStorage.getItem(STORAGE_KEYS.hash);
+   if(!/^\d{4}$/.test(old)||!salt||await hashPin(old,salt)!==savedHash){
+    alert(lang==='hi'?'मौजूदा PIN गलत है।':'Current PIN is incorrect.');
+    return;
+   }
+   const fresh=prompt(lang==='hi'?'नया 4 अंकों का PIN डालें:':'Enter new 4-digit PIN:');
+   if(fresh===null)return;
+   const confirmFresh=prompt(lang==='hi'?'नया PIN दोबारा डालें:':'Re-enter new PIN:');
+   if(!/^\d{4}$/.test(fresh)||fresh!==confirmFresh){
+    alert(lang==='hi'?'नया PIN सही नहीं है या मेल नहीं खाता।':'New PIN is invalid or does not match.');
+    return;
+   }
+   const newSalt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(byte=>byte.toString(16).padStart(2,'0')).join('');
+   const newHash=await hashPin(fresh,newSalt);
+   localStorage.setItem(STORAGE_KEYS.salt,newSalt);
+   localStorage.setItem(STORAGE_KEYS.hash,newHash);
+   alert(lang==='hi'?'PIN बदल दिया गया।':'PIN changed successfully.');
+  }catch{
+   alert(lang==='hi'?'PIN बदलने के लिए HTTPS या localhost जरूरी है।':'HTTPS or localhost is required to change PIN.');
+  }
+ }
+
+ function backup(){
+  const backupData=JSON.stringify({
+   app:'MeraKhata',version:1,exportedAt:new Date().toISOString(),entries
+  },null,2);
+  const fileName='MeraKhata-Backup-'+getLocalDate()+'.json';
+
+  // Android WebView: save through the native Android document picker.
+  if(window.AndroidBackup && typeof window.AndroidBackup.saveBackup==='function'){
+   window.AndroidBackup.saveBackup(backupData,fileName);
+   return;
+  }
+
+  // Browser fallback.
+  const blob=new Blob([backupData],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const anchor=document.createElement('a');
+  anchor.href=url;
+  anchor.download=fileName;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+ function restore(event){
+  const file=event.target.files?.[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+   try{
+    const data=JSON.parse(reader.result);
+    if(data.app!=='MeraKhata'||!Array.isArray(data.entries)||!data.entries.every(isValidEntry)){
+     throw new Error('Invalid backup');
+    }
+    if(confirm(lang==='hi'?'मौजूदा एंट्री को Backup से बदलें?':'Replace current entries with this backup?')){
+     entries=data.entries;
+     persist();
+     render();
+     alert(t('restoreOk'));
+    }
+   }catch{
+    alert(t('restoreBad'));
+   }finally{
+    event.target.value='';
+   }
+  };
+  reader.onerror=()=>{
+   alert(t('restoreBad'));
+   event.target.value='';
+  };
+  reader.readAsText(file);
+ }
+
+ render();
+ setupPinScreen();
+</script>
+</body>
+</html>

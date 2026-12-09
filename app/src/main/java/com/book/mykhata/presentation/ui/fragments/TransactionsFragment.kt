@@ -1,0 +1,305 @@
+
+package com.book.mykhata.presentation.ui.fragments
+
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.book.mykhata.R
+import com.book.mykhata.data.local.entity.PersonEntity
+import com.book.mykhata.data.local.entity.TransactionEntity
+import com.book.mykhata.databinding.FragmentTransactionsBinding
+import com.book.mykhata.presentation.ui.adapters.PersonAdapter
+import com.book.mykhata.presentation.ui.adapters.PersonListItem
+import com.book.mykhata.presentation.viewmodel.PersonViewModel
+import com.book.mykhata.presentation.viewmodel.TransactionViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+import java.text.DecimalFormat
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+@AndroidEntryPoint
+class TransactionsFragment : Fragment() {
+
+    private var _binding: FragmentTransactionsBinding? = null
+    private val binding get() = _binding!!
+
+    private val personViewModel: PersonViewModel by viewModels()
+    private val transactionViewModel: TransactionViewModel by viewModels()
+
+    private lateinit var personAdapter: PersonAdapter
+
+    private var allPersonItems = listOf<PersonListItem>()
+    private var searchQuery = ""
+    private var selectedFilter = FilterType.ALL
+
+    private enum class FilterType {
+        ALL, RECEIVE, PAY, SETTLED
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentTransactionsBinding.inflate(
+            inflater,
+            container,
+            false
+        )
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        setupRecyclerView()
+        setupSearch()
+        setupFilters()
+        observeData()
+    }
+
+    private fun setupRecyclerView() {
+        personAdapter = PersonAdapter { personId ->
+            // PersonChatActivity will be connected in the next step.
+            Toast.makeText(
+                requireContext(),
+                "Person ID: $personId",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+
+        binding.rvPersons.apply {
+            layoutManager = LinearLayoutManager(requireContext())
+            adapter = personAdapter
+            setHasFixedSize(true)
+        }
+    }
+
+    private fun observeData() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+
+                combine(
+                    personViewModel.persons,
+                    transactionViewModel.allTransactions
+                ) { persons, transactions ->
+
+                    createPersonList(persons, transactions)
+
+                }.collect { items ->
+
+                    allPersonItems = items
+                    applySearchAndFilter()
+                }
+            }
+        }
+    }
+
+    private fun createPersonList(
+        persons: List<PersonEntity>,
+        transactions: List<TransactionEntity>
+    ): List<PersonListItem> {
+
+        return persons.map { person ->
+
+            val personTransactions = transactions
+                .filter { it.personId == person.id }
+                .sortedByDescending { it.transactionDate }
+
+            val totalGiven = personTransactions
+                .filter { it.type == "GIVEN" }
+                .sumOf { it.amountPaise }
+
+            val totalReceived = personTransactions
+                .filter { it.type == "RECEIVED" }
+                .sumOf { it.amountPaise }
+
+            val balancePaise = totalGiven - totalReceived
+
+            val latestTransaction = personTransactions.firstOrNull()
+
+            val lastTransactionText = when (latestTransaction?.type) {
+                "GIVEN" -> "Given ${formatAmount(latestTransaction.amountPaise)}"
+                "RECEIVED" -> "Received ${formatAmount(latestTransaction.amountPaise)}"
+                else -> "No transactions yet"
+            }
+
+            val balanceStatus = when {
+                balancePaise > 0 -> "To Receive"
+                balancePaise < 0 -> "To Pay"
+                else -> "Settled"
+            }
+
+            PersonListItem(
+                personId = person.id,
+                name = person.name,
+                lastTransaction = lastTransactionText,
+                balance = formatAmount(kotlin.math.abs(balancePaise)),
+                balanceStatus = balanceStatus,
+                date = latestTransaction?.let {
+                    formatDate(it.transactionDate)
+                } ?: "",
+                isToReceive = balancePaise > 0
+            )
+        }
+    }
+
+    private fun setupSearch() {
+        binding.etSearchPerson.addTextChangedListener(object : TextWatcher {
+
+            override fun beforeTextChanged(
+                s: CharSequence?,
+                start: Int,
+                count: Int,
+                after: Int
+            ) = Unit
+
+            override fun onTextChanged(
+                s: CharSequence?,
+                start: Int,
+                before: Int,
+                count: Int
+            ) {
+                searchQuery = s?.toString()?.trim().orEmpty()
+                applySearchAndFilter()
+            }
+
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+    }
+
+    private fun setupFilters() {
+
+        binding.tvFilterAll.setOnClickListener {
+            selectFilter(FilterType.ALL)
+        }
+
+        binding.tvFilterReceive.setOnClickListener {
+            selectFilter(FilterType.RECEIVE)
+        }
+
+        binding.tvFilterPay.setOnClickListener {
+            selectFilter(FilterType.PAY)
+        }
+
+        binding.tvFilterSettled.setOnClickListener {
+            selectFilter(FilterType.SETTLED)
+        }
+    }
+
+    private fun selectFilter(filter: FilterType) {
+        selectedFilter = filter
+
+        val filterViews = mapOf(
+            FilterType.ALL to binding.tvFilterAll,
+            FilterType.RECEIVE to binding.tvFilterReceive,
+            FilterType.PAY to binding.tvFilterPay,
+            FilterType.SETTLED to binding.tvFilterSettled
+        )
+
+        filterViews.forEach { (type, textView) ->
+            updateFilterAppearance(
+                textView,
+                type == selectedFilter
+            )
+        }
+
+        applySearchAndFilter()
+    }
+
+    private fun updateFilterAppearance(
+        textView: TextView,
+        selected: Boolean
+    ) {
+        textView.setBackgroundResource(
+            if (selected) {
+                R.drawable.bg_filter_selected
+            } else {
+                R.drawable.bg_filter_unselected
+            }
+        )
+
+        textView.setTextColor(
+            ContextCompat.getColor(
+                requireContext(),
+                if (selected) R.color.text_white
+                else R.color.text_secondary
+            )
+        )
+    }
+
+    private fun applySearchAndFilter() {
+
+        val filteredList = allPersonItems.filter { person ->
+
+            val matchesSearch = person.name.contains(
+                searchQuery,
+                ignoreCase = true
+            )
+
+            val matchesFilter = when (selectedFilter) {
+                FilterType.ALL -> true
+                FilterType.RECEIVE -> person.balanceStatus == "To Receive"
+                FilterType.PAY -> person.balanceStatus == "To Pay"
+                FilterType.SETTLED -> person.balanceStatus == "Settled"
+            }
+
+            matchesSearch && matchesFilter
+        }
+
+        personAdapter.submitList(filteredList)
+    }
+
+    private fun formatAmount(amountPaise: Long): String {
+        val amount = amountPaise / 100.0
+        return DecimalFormat("₹#,##,##0.00").format(amount)
+    }
+
+    private fun formatDate(timestamp: Long): String {
+
+        val transactionDate = Calendar.getInstance().apply {
+            timeInMillis = timestamp
+        }
+
+        val today = Calendar.getInstance()
+
+        val yesterday = Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_YEAR, -1)
+        }
+
+        return when {
+            isSameDay(transactionDate, today) -> "Today"
+            isSameDay(transactionDate, yesterday) -> "Yesterday"
+            else -> SimpleDateFormat(
+                "dd MMM yyyy",
+                Locale.getDefault()
+            ).format(Date(timestamp))
+        }
+    }
+
+    private fun isSameDay(first: Calendar, second: Calendar): Boolean {
+        return first.get(Calendar.YEAR) == second.get(Calendar.YEAR) &&
+                first.get(Calendar.DAY_OF_YEAR) == second.get(Calendar.DAY_OF_YEAR)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+}
