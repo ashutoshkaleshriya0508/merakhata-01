@@ -11,7 +11,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Add Person"
+        android:text="@string/add_person_title"
         android:textColor="@color/text_primary"
         android:textSize="@dimen/text_xl"
         android:textStyle="bold"
@@ -23,7 +23,7 @@
         android:id="@+id/etSearchContact"
         android:layout_width="match_parent"
         android:layout_height="@dimen/search_height"
-        android:hint="Search contacts"
+        android:hint="@string/search_contacts_hint"
         android:singleLine="true"
         android:paddingStart="@dimen/spacing_lg"
         android:paddingEnd="@dimen/spacing_lg"
@@ -57,7 +57,7 @@
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:gravity="center"
-                android:text="+"
+                android:text="@string/plus_symbol"
                 android:textSize="30sp"
                 android:textStyle="bold"
                 android:textColor="@color/primary"
@@ -73,7 +73,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Add Person"
+                    android:text="@string/add_person_title"
                     android:textColor="@color/primary"
                     android:textSize="@dimen/text_lg"
                     android:textStyle="bold" />
@@ -81,7 +81,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Create a new person manually"
+                    android:text="@string/create_person_manually_subtitle"
                     android:textColor="@color/text_secondary"
                     android:textSize="@dimen/text_sm" />
 
@@ -94,26 +94,33 @@
             android:layout_height="1dp"
             android:background="@color/divider" />
 
-        <!-- Contact list -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvContacts"
+        <!-- Contact list & Empty state -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:paddingTop="@dimen/spacing_sm"
-            android:paddingBottom="@dimen/spacing_lg" />
+            android:layout_weight="1">
 
-        <TextView
-            android:id="@+id/tvNoContactFound"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="No contacts found"
-            android:textColor="@color/text_secondary"
-            android:textSize="@dimen/text_md"
-            android:gravity="center"
-            android:padding="@dimen/spacing_lg"
-            android:visibility="gone" />
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvContacts"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingTop="@dimen/spacing_sm"
+                android:paddingBottom="@dimen/spacing_lg" />
+
+            <TextView
+                android:id="@+id/tvNoContactFound"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:padding="@dimen/spacing_lg"
+                android:text="@string/no_contacts_found"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/text_md"
+                android:visibility="gone" />
+
+        </FrameLayout>
 
     </LinearLayout>
 
@@ -129,7 +136,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Person Details"
+            android:text="@string/person_details_title"
             android:textColor="@color/text_primary"
             android:textSize="@dimen/text_lg"
             android:textStyle="bold"
@@ -140,7 +147,7 @@
             android:id="@+id/etPersonName"
             android:layout_width="match_parent"
             android:layout_height="@dimen/search_height"
-            android:hint="Person name"
+            android:hint="@string/person_name_hint"
             android:singleLine="true"
             android:paddingStart="@dimen/spacing_lg"
             android:paddingEnd="@dimen/spacing_lg"
@@ -153,7 +160,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/search_height"
             android:layout_marginTop="@dimen/spacing_lg"
-            android:hint="Phone number"
+            android:hint="@string/phone_number_hint"
             android:inputType="phone"
             android:singleLine="true"
             android:paddingStart="@dimen/spacing_lg"
@@ -167,7 +174,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/button_height"
             android:layout_marginTop="@dimen/spacing_xl"
-            android:text="Save Person"
+            android:text="@string/save_person"
             android:textAllCaps="false"
             android:textColor="@color/text_white"
             android:backgroundTint="@color/primary" />

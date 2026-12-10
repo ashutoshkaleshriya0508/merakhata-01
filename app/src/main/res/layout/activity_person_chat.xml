@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -24,7 +25,7 @@
             android:layout_height="40dp"
             android:src="@android:drawable/ic_media_previous"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
+            android:contentDescription="@string/cd_back"
             app:tint="@color/text_primary" />
 
         <TextView
@@ -33,7 +34,7 @@
             android:layout_height="44dp"
             android:layout_marginStart="@dimen/spacing_sm"
             android:gravity="center"
-            android:text="A"
+            tools:text="A"
             android:textSize="@dimen/text_xl"
             android:textStyle="bold"
             android:textColor="@color/primary"
@@ -50,7 +51,7 @@
                 android:id="@+id/tvPersonName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Person Name"
+                tools:text="Person Name"
                 android:textColor="@color/text_primary"
                 android:textSize="@dimen/text_lg"
                 android:textStyle="bold"
@@ -60,7 +61,7 @@
                 android:id="@+id/tvPersonPhone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Phone number"
+                tools:text="Phone number"
                 android:textColor="@color/text_secondary"
                 android:textSize="@dimen/text_sm"
                 android:maxLines="1" />
@@ -88,7 +89,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Net Balance"
+                android:text="@string/net_balance"
                 android:textColor="@color/text_secondary"
                 android:textSize="@dimen/text_md" />
 
@@ -97,7 +98,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_xs"
-                android:text="₹0.00"
+                android:text="@string/default_amount"
                 android:textColor="@color/text_primary"
                 android:textSize="@dimen/text_display"
                 android:textStyle="bold" />
@@ -107,7 +108,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_xs"
-                android:text="Settled"
+                android:text="@string/settled"
                 android:textColor="@color/text_secondary"
                 android:textSize="@dimen/text_sm" />
 
@@ -119,7 +120,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Transaction History"
+        android:text="@string/transaction_history"
         android:textColor="@color/text_primary"
         android:textSize="@dimen/text_lg"
         android:textStyle="bold"
@@ -153,7 +154,7 @@
             android:layout_height="@dimen/button_height"
             android:layout_weight="1"
             android:layout_marginEnd="@dimen/spacing_sm"
-            android:text="To Receive"
+            android:text="@string/to_receive"
             android:textAllCaps="false"
             android:textColor="@color/receive"
             android:textStyle="bold"
@@ -165,7 +166,7 @@
             android:layout_height="@dimen/button_height"
             android:layout_weight="1"
             android:layout_marginStart="@dimen/spacing_sm"
-            android:text="To Pay"
+            android:text="@string/to_pay"
             android:textAllCaps="false"
             android:textColor="@color/pay"
             android:textStyle="bold"

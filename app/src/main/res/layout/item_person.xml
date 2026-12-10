@@ -2,6 +2,7 @@
 <androidx.cardview.widget.CardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/spacing_sm"
@@ -26,7 +27,7 @@
             android:layout_height="@dimen/icon_xl"
             android:background="@drawable/bg_person_initial"
             android:gravity="center"
-            android:text="A"
+            tools:text="A"
             android:textColor="@color/primary"
             android:textSize="@dimen/text_lg"
             android:textStyle="bold" />
@@ -43,7 +44,7 @@
                 android:id="@+id/tvPersonName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Ankit Sharma"
+                tools:text="Ankit Sharma"
                 android:textColor="@color/text_primary"
                 android:textSize="@dimen/text_lg"
                 android:textStyle="bold"
@@ -55,7 +56,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_xs"
-                android:text="Last: Given ₹500"
+                tools:text="Last: Given ₹500"
                 android:textColor="@color/text_secondary"
                 android:textSize="@dimen/text_sm"
                 android:maxLines="1"
@@ -75,7 +76,7 @@
                 android:id="@+id/tvPersonBalance"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="₹500"
+                tools:text="₹500"
                 android:textColor="@color/receive"
                 android:textSize="@dimen/text_md"
                 android:textStyle="bold" />
@@ -85,7 +86,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_xs"
-                android:text="To Receive"
+                tools:text="To Receive"
                 android:textColor="@color/receive"
                 android:textSize="@dimen/text_xs" />
 
@@ -94,7 +95,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_xs"
-                android:text="Today"
+                tools:text="Today"
                 android:textColor="@color/text_hint"
                 android:textSize="@dimen/text_xs" />
 

@@ -142,15 +142,21 @@ class PersonListFragment : Fragment() {
             val latestTransaction = personTransactions.firstOrNull()
 
             val lastTransactionText = when (latestTransaction?.type) {
-                "GIVEN" -> "Given ${formatAmount(latestTransaction.amountPaise)}"
-                "RECEIVED" -> "Received ${formatAmount(latestTransaction.amountPaise)}"
-                else -> "No transactions yet"
+                "GIVEN" -> getString(
+                    R.string.last_transaction_given,
+                    formatAmount(latestTransaction.amountPaise)
+                )
+                "RECEIVED" -> getString(
+                    R.string.last_transaction_received,
+                    formatAmount(latestTransaction.amountPaise)
+                )
+                else -> getString(R.string.no_transactions_yet)
             }
 
             val balanceStatus = when {
-                balancePaise > 0 -> "To Receive"
-                balancePaise < 0 -> "To Pay"
-                else -> "Settled"
+                balancePaise > 0 -> getString(R.string.to_receive)
+                balancePaise < 0 -> getString(R.string.to_pay)
+                else -> getString(R.string.settled)
             }
 
             PersonListItem(
@@ -262,15 +268,21 @@ class PersonListFragment : Fragment() {
 
             val matchesFilter = when (selectedFilter) {
                 FilterType.ALL -> true
-                FilterType.RECEIVE -> person.balanceStatus == "To Receive"
-                FilterType.PAY -> person.balanceStatus == "To Pay"
-                FilterType.SETTLED -> person.balanceStatus == "Settled"
+                FilterType.RECEIVE -> person.balanceStatus == getString(R.string.to_receive)
+                FilterType.PAY -> person.balanceStatus == getString(R.string.to_pay)
+                FilterType.SETTLED -> person.balanceStatus == getString(R.string.settled)
             }
 
             matchesSearch && matchesFilter
         }
 
         personAdapter.submitList(filteredList)
+
+        val showEmptyState =
+            filteredList.isEmpty() && (searchQuery.isNotBlank() || allPersonItems.isNotEmpty())
+
+        binding.tvNoCustomerFound.visibility = if (showEmptyState) View.VISIBLE else View.GONE
+        binding.rvPersons.visibility = if (showEmptyState) View.GONE else View.VISIBLE
     }
 
     private fun formatAmount(amountPaise: Long): String {
@@ -291,8 +303,8 @@ class PersonListFragment : Fragment() {
         }
 
         return when {
-            isSameDay(transactionDate, today) -> "Today"
-            isSameDay(transactionDate, yesterday) -> "Yesterday"
+            isSameDay(transactionDate, today) -> getString(R.string.date_today)
+            isSameDay(transactionDate, yesterday) -> getString(R.string.date_yesterday)
             else -> SimpleDateFormat(
                 "dd MMM yyyy",
                 Locale.getDefault()

@@ -1,5 +1,59 @@
 <resources>
     <string name="app_name">MyKhata</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="header_app_title">Mera Khata</string>
+
+    <!-- Home & Balance -->
+    <string name="net_balance">Net Balance</string>
+    <string name="default_amount">₹0.00</string>
+    <string name="to_receive">To Receive</string>
+    <string name="to_pay">To Pay</string>
+    <string name="settled">Settled</string>
+    <string name="add_person_cta">+ Add Person</string>
+
+    <!-- Transactions List & Filters -->
+    <string name="transactions_title">Transactions</string>
+    <string name="search_person_hint">Search person…</string>
+    <string name="filter_all">All</string>
+    <string name="last_transaction_given">Given %1$s</string>
+    <string name="last_transaction_received">Received %1$s</string>
+    <string name="no_transactions_yet">No transactions yet</string>
+    <string name="no_customer_found">No customer found</string>
+    <string name="date_today">Today</string>
+    <string name="date_yesterday">Yesterday</string>
+
+    <!-- Person Chat -->
+    <string name="transaction_history">Transaction History</string>
+    <string name="no_phone_number">No phone number</string>
+    <string name="cd_back">Back</string>
+
+    <!-- Add Person Bottom Sheet -->
+    <string name="add_person_title">Add Person</string>
+    <string name="search_contacts_hint">Search contacts</string>
+    <string name="plus_symbol">+</string>
+    <string name="create_person_manually_subtitle">Create a new person manually</string>
+    <string name="no_contacts_found">No contacts found</string>
+    <string name="person_details_title">Person Details</string>
+    <string name="person_name_hint">Person name</string>
+    <string name="phone_number_hint">Phone number</string>
+    <string name="save_person">Save Person</string>
+    <string name="cd_select_contact">Select contact</string>
+    <string name="contacts_permission_denied">Contacts permission denied. You can add a person manually.</string>
+    <string name="unable_to_load_contacts">Unable to load contacts</string>
+    <string name="error_enter_person_name">Enter person name</string>
+    <string name="error_phone_already_exists">This phone number is already added</string>
+    <string name="toast_person_already_exists">This person is already added</string>
+    <string name="toast_person_added">Person added successfully</string>
+
+    <!-- Add Transaction Bottom Sheet -->
+    <string name="add_transaction_title">Add Transaction</string>
+    <string name="amount_label">Amount</string>
+    <string name="enter_amount_hint">Enter amount</string>
+    <string name="note_optional_label">Note (Optional)</string>
+    <string name="enter_transaction_note_hint">Enter transaction note</string>
+    <string name="save_transaction">Save Transaction</string>
+    <string name="save_to_receive">Save To Receive</string>
+    <string name="save_to_pay">Save To Pay</string>
+    <string name="error_enter_amount">Enter amount</string>
+    <string name="error_invalid_amount">Enter a valid amount</string>
+    <string name="toast_transaction_added">Transaction added successfully</string>
 </resources>

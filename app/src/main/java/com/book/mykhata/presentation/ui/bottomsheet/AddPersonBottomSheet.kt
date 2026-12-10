@@ -50,9 +50,10 @@ class AddPersonBottomSheet : BottomSheetDialogFragment() {
             if (granted) {
                 loadContacts()
             } else {
+                binding.rvContacts.visibility = View.GONE
                 binding.tvNoContactFound.visibility = View.VISIBLE
                 binding.tvNoContactFound.text =
-                    "Contacts permission denied. You can add a person manually."
+                    getString(R.string.contacts_permission_denied)
             }
         }
 
@@ -266,7 +267,7 @@ class AddPersonBottomSheet : BottomSheetDialogFragment() {
 
             Toast.makeText(
                 requireContext(),
-                "Unable to load contacts",
+                getString(R.string.unable_to_load_contacts),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -277,11 +278,12 @@ class AddPersonBottomSheet : BottomSheetDialogFragment() {
 
         contactAdapter.submitList(allContacts)
 
-        binding.tvNoContactFound.visibility =
-            if (allContacts.isEmpty()) View.VISIBLE else View.GONE
+        val isEmpty = allContacts.isEmpty()
+        binding.rvContacts.visibility = if (isEmpty) View.GONE else View.VISIBLE
+        binding.tvNoContactFound.visibility = if (isEmpty) View.VISIBLE else View.GONE
 
-        if (allContacts.isEmpty()) {
-            binding.tvNoContactFound.text = "No contacts found"
+        if (isEmpty) {
+            binding.tvNoContactFound.text = getString(R.string.no_contacts_found)
         }
     }
 
@@ -300,11 +302,12 @@ class AddPersonBottomSheet : BottomSheetDialogFragment() {
 
         contactAdapter.submitList(filteredContacts)
 
-        binding.tvNoContactFound.visibility =
-            if (filteredContacts.isEmpty()) View.VISIBLE else View.GONE
+        val isEmpty = filteredContacts.isEmpty()
+        binding.rvContacts.visibility = if (isEmpty) View.GONE else View.VISIBLE
+        binding.tvNoContactFound.visibility = if (isEmpty) View.VISIBLE else View.GONE
 
-        if (filteredContacts.isEmpty()) {
-            binding.tvNoContactFound.text = "No contacts found"
+        if (isEmpty) {
+            binding.tvNoContactFound.text = getString(R.string.no_contacts_found)
         }
     }
 
@@ -335,7 +338,7 @@ class AddPersonBottomSheet : BottomSheetDialogFragment() {
         val phone = binding.etPersonPhone.text.toString().trim()
 
         if (name.isBlank()) {
-            binding.etPersonName.error = "Enter person name"
+            binding.etPersonName.error = getString(R.string.error_enter_person_name)
             binding.etPersonName.requestFocus()
             return
         }
@@ -347,13 +350,13 @@ class AddPersonBottomSheet : BottomSheetDialogFragment() {
                 personViewModel.isPhoneNumberExists(phone)
             ) {
                 binding.etPersonPhone.error =
-                    "This phone number is already added"
+                    getString(R.string.error_phone_already_exists)
 
                 binding.etPersonPhone.requestFocus()
 
                 Toast.makeText(
                     requireContext(),
-                    "This person is already added",
+                    getString(R.string.toast_person_already_exists),
                     Toast.LENGTH_SHORT
                 ).show()
 
@@ -369,7 +372,7 @@ class AddPersonBottomSheet : BottomSheetDialogFragment() {
 
             Toast.makeText(
                 requireContext(),
-                "Person added successfully",
+                getString(R.string.toast_person_added),
                 Toast.LENGTH_SHORT
             ).show()
 

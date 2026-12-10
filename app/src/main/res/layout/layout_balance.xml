@@ -17,7 +17,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Net Balance"
+            android:text="@string/net_balance"
             android:textColor="@color/text_secondary"
             android:textSize="@dimen/text_md" />
 
@@ -26,7 +26,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_sm"
-            android:text="₹0.00"
+            android:text="@string/default_amount"
             android:textColor="@color/text_primary"
             android:textSize="@dimen/text_display"
             android:textStyle="bold" />
@@ -52,7 +52,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="To Receive"
+                android:text="@string/to_receive"
                 android:textColor="@color/receive"
                 android:textSize="@dimen/text_sm" />
 
@@ -61,7 +61,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_sm"
-                android:text="₹0.00"
+                android:text="@string/default_amount"
                 android:textColor="@color/receive"
                 android:textSize="@dimen/text_xl"
                 android:textStyle="bold" />
@@ -81,7 +81,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="To Pay"
+                android:text="@string/to_pay"
                 android:textColor="@color/pay"
                 android:textSize="@dimen/text_sm" />
 
@@ -90,7 +90,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_sm"
-                android:text="₹0.00"
+                android:text="@string/default_amount"
                 android:textColor="@color/pay"
                 android:textSize="@dimen/text_xl"
                 android:textStyle="bold" />

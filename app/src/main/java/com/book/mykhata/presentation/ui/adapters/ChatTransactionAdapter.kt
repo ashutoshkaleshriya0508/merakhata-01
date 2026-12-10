@@ -45,8 +45,9 @@ class ChatTransactionAdapter :
             val isGiven = transaction.type == "GIVEN"
 
             // Transaction type
-            binding.tvTransactionType.text =
-                if (isGiven) "To Receive" else "To Pay"
+            binding.tvTransactionType.text = binding.root.context.getString(
+                if (isGiven) R.string.to_receive else R.string.to_pay
+            )
 
             binding.tvTransactionType.setTextColor(
                 binding.root.context.getColor(

@@ -7,6 +7,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.book.mykhata.R
 import com.book.mykhata.databinding.ActivityPersonChatBinding
 import com.book.mykhata.presentation.ui.adapters.ChatTransactionAdapter
 import com.book.mykhata.presentation.ui.bottomsheet.AddTransactionBottomSheet
@@ -97,7 +98,7 @@ class PersonChatActivity : AppCompatActivity() {
 
             binding.tvPersonName.text = person.name
             binding.tvPersonPhone.text =
-                person.phone?.takeIf { it.isNotBlank() } ?: "No phone number"
+                person.phone?.takeIf { it.isNotBlank() } ?: getString(R.string.no_phone_number)
 
             binding.tvPersonInitial.text =
                 person.name.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
@@ -140,9 +141,9 @@ class PersonChatActivity : AppCompatActivity() {
                             formatAmount(abs(balancePaise))
 
                         binding.tvChatBalanceStatus.text = when {
-                            balancePaise > 0L -> "To Receive"
-                            balancePaise < 0L -> "To Pay"
-                            else -> "Settled"
+                            balancePaise > 0L -> getString(R.string.to_receive)
+                            balancePaise < 0L -> getString(R.string.to_pay)
+                            else -> getString(R.string.settled)
                         }
                     }
             }

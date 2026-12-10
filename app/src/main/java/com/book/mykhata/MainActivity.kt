@@ -3,6 +3,7 @@ package com.book.mykhata
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -14,6 +15,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
+import kotlin.math.abs
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -77,8 +79,23 @@ class MainActivity : AppCompatActivity() {
                     binding.balanceLayout.tvToPay.text =
                         formatAmount(totalPay)
 
-                    binding.balanceLayout.tvNetBalance.text =
-                        formatAmount(netBalance)
+                    val formattedNetAmount = formatAmount(abs(netBalance))
+
+                    binding.balanceLayout.tvNetBalance.text = when {
+                        netBalance > 0L -> "+ $formattedNetAmount"
+                        netBalance < 0L -> "- $formattedNetAmount"
+                        else -> formattedNetAmount
+                    }
+
+                    val netBalanceColor = ContextCompat.getColor(
+                        this@MainActivity,
+                        when {
+                            netBalance > 0L -> R.color.receive
+                            netBalance < 0L -> R.color.pay
+                            else -> R.color.text_primary
+                        }
+                    )
+                    binding.balanceLayout.tvNetBalance.setTextColor(netBalanceColor)
                 }
             }
         }

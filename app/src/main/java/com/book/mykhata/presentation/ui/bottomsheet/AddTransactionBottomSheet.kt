@@ -104,8 +104,9 @@ class AddTransactionBottomSheet : BottomSheetDialogFragment() {
     private fun setupTransactionType() {
         val isGiven = transactionType == "GIVEN"
 
-        binding.tvTransactionTitle.text =
-            if (isGiven) "To Receive" else "To Pay"
+        binding.tvTransactionTitle.text = getString(
+            if (isGiven) R.string.to_receive else R.string.to_pay
+        )
 
         val buttonColor = ContextCompat.getColor(
             requireContext(),
@@ -115,8 +116,9 @@ class AddTransactionBottomSheet : BottomSheetDialogFragment() {
         binding.btnSaveTransaction.backgroundTintList =
             ColorStateList.valueOf(buttonColor)
 
-        binding.btnSaveTransaction.text =
-            if (isGiven) "Save To Receive" else "Save To Pay"
+        binding.btnSaveTransaction.text = getString(
+            if (isGiven) R.string.save_to_receive else R.string.save_to_pay
+        )
     }
 
     private fun saveTransaction() {
@@ -130,7 +132,7 @@ class AddTransactionBottomSheet : BottomSheetDialogFragment() {
             .trim()
 
         if (amountText.isBlank()) {
-            binding.etTransactionAmount.error = "Enter amount"
+            binding.etTransactionAmount.error = getString(R.string.error_enter_amount)
             binding.etTransactionAmount.requestFocus()
             return
         }
@@ -145,7 +147,7 @@ class AddTransactionBottomSheet : BottomSheetDialogFragment() {
         }
 
         if (amountPaise == null || amountPaise <= 0L) {
-            binding.etTransactionAmount.error = "Enter a valid amount"
+            binding.etTransactionAmount.error = getString(R.string.error_invalid_amount)
             binding.etTransactionAmount.requestFocus()
             return
         }
@@ -161,7 +163,7 @@ class AddTransactionBottomSheet : BottomSheetDialogFragment() {
 
         Toast.makeText(
             requireContext(),
-            "Transaction added successfully",
+            getString(R.string.toast_transaction_added),
             Toast.LENGTH_SHORT
         ).show()
 
