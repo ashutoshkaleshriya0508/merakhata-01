@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
+        android:id="@+id/action_print_pdf"
+        android:title="@string/menu_print_pdf" />
+    <item
         android:id="@+id/action_update_person"
         android:title="@string/menu_update_person" />
     <item

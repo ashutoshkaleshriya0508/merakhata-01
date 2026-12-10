@@ -25,6 +25,7 @@ import com.book.mykhata.presentation.ui.adapters.ChatTransactionAdapter
 import com.book.mykhata.presentation.ui.bottomsheet.AddTransactionBottomSheet
 import com.book.mykhata.presentation.ui.bottomsheet.EditPersonBottomSheet
 import com.book.mykhata.presentation.ui.bottomsheet.EditTransactionBottomSheet
+import com.book.mykhata.presentation.ui.bottomsheet.StatementOptionsBottomSheet
 import com.book.mykhata.presentation.viewmodel.PersonViewModel
 import com.book.mykhata.presentation.viewmodel.TransactionViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -130,6 +131,12 @@ class PersonChatActivity : AppCompatActivity() {
         popupMenu.menuInflater.inflate(R.menu.menu_person_chat, popupMenu.menu)
         popupMenu.setOnMenuItemClickListener { item ->
             when (item.itemId) {
+                R.id.action_print_pdf -> {
+                    StatementOptionsBottomSheet
+                        .newInstance(personId)
+                        .show(supportFragmentManager, "StatementOptionsBottomSheet")
+                    true
+                }
                 R.id.action_update_person -> {
                     EditPersonBottomSheet
                         .newInstance(personId)

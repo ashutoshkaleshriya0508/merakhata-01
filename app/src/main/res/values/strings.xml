@@ -83,4 +83,32 @@
     <string name="transaction_deleted_at">Deleted • %1$s</string>
     <string name="delete_transaction_title">Delete Transaction</string>
     <string name="delete_transaction_message">Are you sure you want to delete this transaction?</string>
+
+    <!-- PDF Statement & Print -->
+    <string name="menu_print_pdf">Print PDF</string>
+    <string name="statement_sheet_title">Transaction Statement PDF</string>
+    <string name="statement_start_date">Start Date</string>
+    <string name="statement_end_date">End Date</string>
+    <string name="statement_print_save_pdf">Print / Save PDF</string>
+    <string name="statement_share_pdf">Share PDF</string>
+    <string name="statement_share_chooser">Share Transaction Statement</string>
+    <string name="statement_error_date_range">Start date cannot be after end date</string>
+    <string name="statement_error_generate">Unable to generate PDF statement</string>
+    <string name="pdf_statement_title">Transaction Statement</string>
+    <string name="pdf_generated_at">Generated: %1$s</string>
+    <string name="pdf_name_label">Name:</string>
+    <string name="pdf_phone_label">Phone:</string>
+    <string name="pdf_start_date_label">Start Date:</string>
+    <string name="pdf_end_date_label">End Date:</string>
+    <string name="pdf_opening_balance">Opening Balance</string>
+    <string name="pdf_total_received">Total Received</string>
+    <string name="pdf_total_sent">Total Sent</string>
+    <string name="pdf_col_date_month">Date - Month</string>
+    <string name="pdf_col_description">Description</string>
+    <string name="pdf_no_transactions">No transactions in selected date range</string>
+    <string name="pdf_month_total">%1$s Total</string>
+    <string name="pdf_year_total">%1$s Total</string>
+    <string name="pdf_closing_total">Grand Total</string>
+    <string name="pdf_page_number">Page %1$d</string>
+    <string name="pdf_dash">-</string>
 </resources>

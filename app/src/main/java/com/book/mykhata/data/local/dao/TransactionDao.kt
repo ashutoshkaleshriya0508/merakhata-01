@@ -21,7 +21,7 @@ interface TransactionDao {
         SELECT * FROM transactions
         WHERE personId = :personId
         AND isDeleted = 0
-        ORDER BY transactionDate ASC
+        ORDER BY transactionDate ASC, createdAt ASC
     """)
     fun getTransactionsByPerson(personId: String): Flow<List<TransactionEntity>>
 
