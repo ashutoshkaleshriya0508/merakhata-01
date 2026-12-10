@@ -21,4 +21,8 @@ class PersonRepository @Inject constructor(
 
     suspend fun deletePerson(personId: String) =
         personDao.softDeletePerson(personId)
+
+    suspend fun isPhoneNumberExists(phone: String): Boolean {
+        return personDao.isPhoneNumberExists(phone)
+    }
 }

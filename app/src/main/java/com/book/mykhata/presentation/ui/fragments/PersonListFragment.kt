@@ -1,6 +1,7 @@
 
 package com.book.mykhata.presentation.ui.fragments
 
+import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -8,7 +9,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -20,6 +20,7 @@ import com.book.mykhata.R
 import com.book.mykhata.data.local.entity.PersonEntity
 import com.book.mykhata.data.local.entity.TransactionEntity
 import com.book.mykhata.databinding.FragmentTransactionsBinding
+import com.book.mykhata.presentation.ui.activity.PersonChatActivity
 import com.book.mykhata.presentation.ui.adapters.PersonAdapter
 import com.book.mykhata.presentation.ui.adapters.PersonListItem
 import com.book.mykhata.presentation.viewmodel.PersonViewModel
@@ -34,7 +35,7 @@ import java.util.Date
 import java.util.Locale
 
 @AndroidEntryPoint
-class TransactionsFragment : Fragment() {
+class PersonListFragment : Fragment() {
 
     private var _binding: FragmentTransactionsBinding? = null
     private val binding get() = _binding!!
@@ -76,12 +77,18 @@ class TransactionsFragment : Fragment() {
 
     private fun setupRecyclerView() {
         personAdapter = PersonAdapter { personId ->
-            // PersonChatActivity will be connected in the next step.
-            Toast.makeText(
+
+            val intent = Intent(
                 requireContext(),
-                "Person ID: $personId",
-                Toast.LENGTH_SHORT
-            ).show()
+                PersonChatActivity::class.java
+            )
+
+            intent.putExtra(
+                PersonChatActivity.EXTRA_PERSON_ID,
+                personId
+            )
+
+            startActivity(intent)
         }
 
         binding.rvPersons.apply {

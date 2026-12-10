@@ -18,11 +18,13 @@ interface PersonDao {
     @Update
     suspend fun updatePerson(person: PersonEntity)
 
-    @Query("""
+    @Query(
+        """
         SELECT * FROM persons
         WHERE isDeleted = 0
         ORDER BY name ASC
-    """)
+    """
+    )
     fun getAllPersons(): Flow<List<PersonEntity>>
 
     @Query("SELECT * FROM persons WHERE id = :personId LIMIT 1")
@@ -30,4 +32,7 @@ interface PersonDao {
 
     @Query("UPDATE persons SET isDeleted = 1, updatedAt = :updatedAt WHERE id = :personId")
     suspend fun softDeletePerson(personId: String, updatedAt: Long = System.currentTimeMillis())
+
+    @Query("SELECT EXISTS( SELECT 1 FROM persons WHERE phone = :phone AND isDeleted = 0)")
+    suspend fun isPhoneNumberExists(phone: String): Boolean
 }

@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.book.mykhata.R
 import com.book.mykhata.data.local.entity.PersonEntity
@@ -27,6 +28,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class AddPersonBottomSheet : BottomSheetDialogFragment() {
@@ -326,36 +328,55 @@ class AddPersonBottomSheet : BottomSheetDialogFragment() {
         binding.layoutPersonDetails.visibility = View.VISIBLE
     }
 
+
     private fun savePerson() {
 
-        val name =
-            binding.etPersonName.text.toString().trim()
-
-        val phone =
-            binding.etPersonPhone.text.toString().trim()
+        val name = binding.etPersonName.text.toString().trim()
+        val phone = binding.etPersonPhone.text.toString().trim()
 
         if (name.isBlank()) {
-
             binding.etPersonName.error = "Enter person name"
             binding.etPersonName.requestFocus()
             return
         }
 
-        val person = PersonEntity(
-            name = name,
-            phone = phone.ifBlank { null }
-        )
+        viewLifecycleOwner.lifecycleScope.launch {
 
-        personViewModel.addPerson(person)
+            // Check duplicate phone number
+            if (phone.isNotBlank() &&
+                personViewModel.isPhoneNumberExists(phone)
+            ) {
+                binding.etPersonPhone.error =
+                    "This phone number is already added"
 
-        Toast.makeText(
-            requireContext(),
-            "Person added",
-            Toast.LENGTH_SHORT
-        ).show()
+                binding.etPersonPhone.requestFocus()
 
-        dismiss()
+                Toast.makeText(
+                    requireContext(),
+                    "This person is already added",
+                    Toast.LENGTH_SHORT
+                ).show()
+
+                return@launch
+            }
+
+            val person = PersonEntity(
+                name = name,
+                phone = phone.ifBlank { null }
+            )
+
+            personViewModel.addPerson(person)
+
+            Toast.makeText(
+                requireContext(),
+                "Person added successfully",
+                Toast.LENGTH_SHORT
+            ).show()
+
+            dismiss()
+        }
     }
+
 
     override fun onDestroyView() {
         super.onDestroyView()
