@@ -92,7 +92,12 @@ class TransactionDaoTest {
         val totalGiven = database.transactionDao()
             .getTotalGivenByPerson(person.id).first()
 
+        val history = database.transactionDao()
+            .getPersonTransactionHistory(person.id).first()
+
         assertEquals(0L, totalGiven)
+        assertEquals(1, history.size)
+        assertEquals(true, history.first().isDeleted)
     }
 
     @Test

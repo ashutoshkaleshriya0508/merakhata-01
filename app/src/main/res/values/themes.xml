@@ -6,4 +6,11 @@
     </style>
 
     <style name="Theme.MyKhata" parent="Base.Theme.MyKhata" />
+
+    <style name="ThemeOverlay.MyKhata.PopupMenu" parent="">
+        <item name="android:popupBackground">@drawable/bg_popup_menu</item>
+        <item name="popupMenuBackground">@drawable/bg_popup_menu</item>
+        <item name="android:colorBackground">@color/secondary</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
 </resources>

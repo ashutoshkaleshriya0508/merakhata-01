@@ -27,7 +27,15 @@ interface TransactionDao {
 
     @Query("""
         SELECT * FROM transactions
+        WHERE personId = :personId
+        ORDER BY transactionDate ASC, createdAt ASC
+    """)
+    fun getPersonTransactionHistory(personId: String): Flow<List<TransactionEntity>>
+
+    @Query("""
+        SELECT * FROM transactions
         WHERE id = :transactionId
+        AND isDeleted = 0
         LIMIT 1
     """)
     suspend fun getTransactionById(transactionId: String): TransactionEntity?
@@ -39,6 +47,16 @@ interface TransactionDao {
     """)
     suspend fun deleteTransaction(
         transactionId: String,
+        updatedAt: Long = System.currentTimeMillis()
+    )
+
+    @Query("""
+        UPDATE transactions
+        SET isDeleted = 1, updatedAt = :updatedAt
+        WHERE personId = :personId AND isDeleted = 0
+    """)
+    suspend fun softDeleteTransactionsByPerson(
+        personId: String,
         updatedAt: Long = System.currentTimeMillis()
     )
 

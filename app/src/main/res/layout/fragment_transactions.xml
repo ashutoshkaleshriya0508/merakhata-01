@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -26,21 +27,42 @@
             android:textStyle="bold" />
 
         <!-- Search Bar -->
-        <EditText
-            android:id="@+id/etSearchPerson"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/search_height"
             android:background="@drawable/bg_search"
-            android:drawableStart="@android:drawable/ic_menu_search"
-            android:drawablePadding="@dimen/spacing_sm"
-            android:hint="@string/search_person_hint"
-            android:inputType="text"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:paddingStart="@dimen/spacing_lg"
-            android:paddingEnd="@dimen/spacing_lg"
-            android:singleLine="true"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_hint"
-            android:textSize="@dimen/text_md" />
+            android:paddingEnd="@dimen/spacing_xs">
+
+            <EditText
+                android:id="@+id/etSearchPerson"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:drawableStart="@android:drawable/ic_menu_search"
+                android:drawablePadding="@dimen/spacing_sm"
+                android:hint="@string/search_person_hint"
+                android:inputType="text"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_hint"
+                android:textSize="@dimen/text_md" />
+
+            <ImageButton
+                android:id="@+id/btnClearSearch"
+                android:layout_width="@dimen/search_height"
+                android:layout_height="@dimen/search_height"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_clear_search"
+                android:padding="@dimen/spacing_md"
+                android:src="@drawable/ic_close"
+                android:visibility="gone"
+                app:tint="@color/text_secondary" />
+
+        </LinearLayout>
 
         <!-- Filters -->
         <HorizontalScrollView
@@ -122,7 +144,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingBottom="@dimen/spacing_md" />
+                android:paddingBottom="@dimen/list_bottom_fab_padding" />
 
             <TextView
                 android:id="@+id/tvNoCustomerFound"

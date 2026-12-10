@@ -10,6 +10,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -91,6 +93,20 @@ class PersonListFragment : Fragment() {
             startActivity(intent)
         }
 
+        val initialBottomPadding = binding.rvPersons.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rvPersons) { view, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(
+                view.paddingLeft,
+                view.paddingTop,
+                view.paddingRight,
+                initialBottomPadding + insets.bottom
+            )
+            windowInsets
+        }
+
         binding.rvPersons.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = personAdapter
@@ -123,57 +139,73 @@ class PersonListFragment : Fragment() {
         transactions: List<TransactionEntity>
     ): List<PersonListItem> {
 
-        return persons.map { person ->
+        return persons
+            .map { person ->
 
-            val personTransactions = transactions
-                .filter { it.personId == person.id }
-                .sortedByDescending { it.transactionDate }
+                val personTransactions = transactions
+                    .filter { it.personId == person.id }
+                    .sortedByDescending { maxOf(it.transactionDate, it.createdAt) }
 
-            val totalGiven = personTransactions
-                .filter { it.type == "GIVEN" }
-                .sumOf { it.amountPaise }
+                val totalGiven = personTransactions
+                    .filter { it.type == "GIVEN" }
+                    .sumOf { it.amountPaise }
 
-            val totalReceived = personTransactions
-                .filter { it.type == "RECEIVED" }
-                .sumOf { it.amountPaise }
+                val totalReceived = personTransactions
+                    .filter { it.type == "RECEIVED" }
+                    .sumOf { it.amountPaise }
 
-            val balancePaise = totalGiven - totalReceived
+                val balancePaise = totalGiven - totalReceived
 
-            val latestTransaction = personTransactions.firstOrNull()
+                val latestTransaction = personTransactions.firstOrNull()
 
-            val lastTransactionText = when (latestTransaction?.type) {
-                "GIVEN" -> getString(
-                    R.string.last_transaction_given,
-                    formatAmount(latestTransaction.amountPaise)
+                val lastTransactionText = when (latestTransaction?.type) {
+                    "GIVEN" -> getString(
+                        R.string.last_transaction_given,
+                        formatAmount(latestTransaction.amountPaise)
+                    )
+                    "RECEIVED" -> getString(
+                        R.string.last_transaction_received,
+                        formatAmount(latestTransaction.amountPaise)
+                    )
+                    else -> getString(R.string.no_transactions_yet)
+                }
+
+                val balanceStatus = when {
+                    balancePaise > 0 -> getString(R.string.to_receive)
+                    balancePaise < 0 -> getString(R.string.to_pay)
+                    else -> getString(R.string.settled)
+                }
+
+                val lastActivityAt = maxOf(
+                    person.createdAt,
+                    latestTransaction?.transactionDate ?: 0L,
+                    latestTransaction?.createdAt ?: 0L
                 )
-                "RECEIVED" -> getString(
-                    R.string.last_transaction_received,
-                    formatAmount(latestTransaction.amountPaise)
+
+                lastActivityAt to PersonListItem(
+                    personId = person.id,
+                    name = person.name,
+                    lastTransaction = lastTransactionText,
+                    balance = formatAmount(kotlin.math.abs(balancePaise)),
+                    balanceStatus = balanceStatus,
+                    date = latestTransaction?.let {
+                        formatDate(it.transactionDate)
+                    } ?: "",
+                    isToReceive = balancePaise > 0
                 )
-                else -> getString(R.string.no_transactions_yet)
             }
-
-            val balanceStatus = when {
-                balancePaise > 0 -> getString(R.string.to_receive)
-                balancePaise < 0 -> getString(R.string.to_pay)
-                else -> getString(R.string.settled)
-            }
-
-            PersonListItem(
-                personId = person.id,
-                name = person.name,
-                lastTransaction = lastTransactionText,
-                balance = formatAmount(kotlin.math.abs(balancePaise)),
-                balanceStatus = balanceStatus,
-                date = latestTransaction?.let {
-                    formatDate(it.transactionDate)
-                } ?: "",
-                isToReceive = balancePaise > 0
-            )
-        }
+            .sortedByDescending { (lastActivityAt, _) -> lastActivityAt }
+            .map { (_, item) -> item }
     }
 
     private fun setupSearch() {
+        binding.btnClearSearch.visibility =
+            if (binding.etSearchPerson.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+
+        binding.btnClearSearch.setOnClickListener {
+            binding.etSearchPerson.text?.clear()
+        }
+
         binding.etSearchPerson.addTextChangedListener(object : TextWatcher {
 
             override fun beforeTextChanged(
@@ -189,7 +221,10 @@ class PersonListFragment : Fragment() {
                 before: Int,
                 count: Int
             ) {
-                searchQuery = s?.toString()?.trim().orEmpty()
+                val rawText = s?.toString().orEmpty()
+                binding.btnClearSearch.visibility =
+                    if (rawText.isEmpty()) View.GONE else View.VISIBLE
+                searchQuery = rawText.trim()
                 applySearchAndFilter()
             }
 
@@ -276,7 +311,12 @@ class PersonListFragment : Fragment() {
             matchesSearch && matchesFilter
         }
 
-        personAdapter.submitList(filteredList)
+        val wasAtTop = !binding.rvPersons.canScrollVertically(-1)
+        personAdapter.submitList(filteredList) {
+            if (wasAtTop && _binding != null && filteredList.isNotEmpty()) {
+                binding.rvPersons.scrollToPosition(0)
+            }
+        }
 
         val showEmptyState =
             filteredList.isEmpty() && (searchQuery.isNotBlank() || allPersonItems.isNotEmpty())

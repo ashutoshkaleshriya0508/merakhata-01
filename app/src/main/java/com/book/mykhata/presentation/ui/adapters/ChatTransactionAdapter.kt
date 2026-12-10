@@ -1,10 +1,11 @@
-
 package com.book.mykhata.presentation.ui.adapters
 
+import android.graphics.Paint
 import android.view.Gravity
 import android.view.LayoutInflater
-import android.view.ViewGroup
 import android.view.View
+import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -15,10 +16,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class ChatTransactionAdapter :
-    ListAdapter<TransactionEntity, ChatTransactionAdapter.ChatViewHolder>(
-        TransactionDiffCallback()
-    ) {
+class ChatTransactionAdapter(
+    private val onTransactionMenuClick: (TransactionEntity, View) -> Unit
+) : ListAdapter<TransactionEntity, ChatTransactionAdapter.ChatViewHolder>(
+    TransactionDiffCallback()
+) {
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
@@ -29,7 +31,7 @@ class ChatTransactionAdapter :
             parent,
             false
         )
-        return ChatViewHolder(binding)
+        return ChatViewHolder(binding, onTransactionMenuClick)
     }
 
     override fun onBindViewHolder(holder: ChatViewHolder, position: Int) {
@@ -37,36 +39,45 @@ class ChatTransactionAdapter :
     }
 
     class ChatViewHolder(
-        private val binding: ItemChatTransactionBinding
+        private val binding: ItemChatTransactionBinding,
+        private val onTransactionMenuClick: (TransactionEntity, View) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(transaction: TransactionEntity) {
-
-            val isGiven = transaction.type == "GIVEN"
+            val context = binding.root.context
+            val isReceived = transaction.type == "RECEIVED"
+            val isDeleted = transaction.isDeleted
+            val isUpdated = !isDeleted && transaction.updatedAt > transaction.createdAt + 500L
 
             // Transaction type
-            binding.tvTransactionType.text = binding.root.context.getString(
-                if (isGiven) R.string.to_receive else R.string.to_pay
+            binding.tvTransactionType.text = context.getString(
+                if (isReceived) R.string.you_got else R.string.you_gave
             )
 
             binding.tvTransactionType.setTextColor(
-                binding.root.context.getColor(
-                    if (isGiven) R.color.receive else R.color.pay
+                ContextCompat.getColor(
+                    context,
+                    if (isReceived) R.color.receive else R.color.pay
                 )
             )
 
-            // Amount
-            binding.tvTransactionAmount.text =
-                formatAmount(transaction.amountPaise)
+            // Amount & deleted strikethrough
+            binding.tvTransactionAmount.text = formatAmount(transaction.amountPaise)
+            binding.tvTransactionAmount.paintFlags = if (isDeleted) {
+                binding.tvTransactionAmount.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+            } else {
+                binding.tvTransactionAmount.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+            }
 
-            // Bubble background
+            // Bubble background & faded deleted state
             binding.layoutChatBubble.setBackgroundResource(
-                if (isGiven) {
+                if (isReceived) {
                     R.drawable.bg_chat_receive
                 } else {
                     R.drawable.bg_chat_pay
                 }
             )
+            binding.layoutChatBubble.alpha = if (isDeleted) 0.45f else 1.0f
 
             // Note
             binding.tvTransactionNote.apply {
@@ -78,13 +89,59 @@ class ChatTransactionAdapter :
                 }
             }
 
-            // Date
-            binding.tvTransactionDate.text =
-                formatDate(transaction.transactionDate)
+            // Original transaction date
+            binding.tvTransactionDate.text = formatDate(transaction.transactionDate)
+
+            // Updated / Deleted timestamp
+            binding.tvTransactionUpdated.apply {
+                when {
+                    isDeleted -> {
+                        visibility = View.VISIBLE
+                        text = context.getString(
+                            R.string.transaction_deleted_at,
+                            formatDate(transaction.updatedAt)
+                        )
+                    }
+                    isUpdated -> {
+                        visibility = View.VISIBLE
+                        text = context.getString(
+                            R.string.transaction_updated_at,
+                            formatDate(transaction.updatedAt)
+                        )
+                    }
+                    else -> {
+                        visibility = View.GONE
+                    }
+                }
+            }
+
+            // Bubble actions (disabled for deleted transactions)
+            if (isDeleted) {
+                binding.ivTransactionMore.visibility = View.GONE
+                binding.ivTransactionMore.setOnClickListener(null)
+                binding.layoutChatBubble.setOnClickListener(null)
+                binding.layoutChatBubble.setOnLongClickListener(null)
+                binding.layoutChatBubble.isClickable = false
+                binding.layoutChatBubble.isLongClickable = false
+            } else {
+                binding.ivTransactionMore.visibility = View.VISIBLE
+                binding.ivTransactionMore.setOnClickListener {
+                    onTransactionMenuClick(transaction, binding.ivTransactionMore)
+                }
+                binding.layoutChatBubble.isClickable = true
+                binding.layoutChatBubble.isLongClickable = true
+                binding.layoutChatBubble.setOnClickListener {
+                    onTransactionMenuClick(transaction, binding.layoutChatBubble)
+                }
+                binding.layoutChatBubble.setOnLongClickListener {
+                    onTransactionMenuClick(transaction, binding.layoutChatBubble)
+                    true
+                }
+            }
 
             // Bubble alignment
             binding.chatBubbleContainer.gravity =
-                if (isGiven) Gravity.START else Gravity.END
+                if (isReceived) Gravity.START else Gravity.END
 
             // Bubble width
             binding.layoutChatBubble.layoutParams.width =

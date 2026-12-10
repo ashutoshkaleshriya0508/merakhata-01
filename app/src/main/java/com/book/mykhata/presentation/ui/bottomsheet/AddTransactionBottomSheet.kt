@@ -102,22 +102,22 @@ class AddTransactionBottomSheet : BottomSheetDialogFragment() {
     }
 
     private fun setupTransactionType() {
-        val isGiven = transactionType == "GIVEN"
+        val isReceived = transactionType == "RECEIVED"
 
         binding.tvTransactionTitle.text = getString(
-            if (isGiven) R.string.to_receive else R.string.to_pay
+            if (isReceived) R.string.you_got else R.string.you_gave
         )
 
         val buttonColor = ContextCompat.getColor(
             requireContext(),
-            if (isGiven) R.color.receive else R.color.pay
+            if (isReceived) R.color.receive else R.color.pay
         )
 
         binding.btnSaveTransaction.backgroundTintList =
             ColorStateList.valueOf(buttonColor)
 
         binding.btnSaveTransaction.text = getString(
-            if (isGiven) R.string.save_to_receive else R.string.save_to_pay
+            if (isReceived) R.string.save_you_got else R.string.save_you_gave
         )
     }
 
@@ -152,11 +152,15 @@ class AddTransactionBottomSheet : BottomSheetDialogFragment() {
             return
         }
 
+        val now = System.currentTimeMillis()
         val transaction = TransactionEntity(
             personId = personId,
             amountPaise = amountPaise,
             type = transactionType,
-            note = note.ifBlank { null }
+            note = note.ifBlank { null },
+            transactionDate = now,
+            createdAt = now,
+            updatedAt = now
         )
 
         transactionViewModel.addTransaction(transaction)

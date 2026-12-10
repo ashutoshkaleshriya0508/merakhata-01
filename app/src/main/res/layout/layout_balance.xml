@@ -52,7 +52,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/to_receive"
+                android:text="@string/you_got"
                 android:textColor="@color/receive"
                 android:textSize="@dimen/text_sm" />
 
@@ -81,7 +81,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/to_pay"
+                android:text="@string/you_gave"
                 android:textColor="@color/pay"
                 android:textSize="@dimen/text_sm" />
 

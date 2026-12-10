@@ -1,54 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="@color/background">
 
-    <!-- App Header -->
-    <TextView
-        android:id="@+id/tvAppName"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="@dimen/screen_padding_large"
-        android:paddingTop="@dimen/spacing_xl"
-        android:paddingEnd="@dimen/screen_padding_large"
-        android:paddingBottom="@dimen/spacing_md"
-        android:text="@string/header_app_title"
-        android:textColor="@color/text_primary"
-        android:textSize="@dimen/text_title"
-        android:textStyle="bold" />
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-    <!-- Balance Section -->
-    <include
-        android:id="@+id/balanceLayout"
-        layout="@layout/layout_balance"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        <!-- App Header -->
+        <TextView
+            android:id="@+id/tvAppName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/screen_padding_large"
+            android:paddingTop="@dimen/spacing_xl"
+            android:paddingEnd="@dimen/screen_padding_large"
+            android:paddingBottom="@dimen/spacing_md"
+            android:text="@string/header_app_title"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/text_title"
+            android:textStyle="bold" />
 
-    <!-- Transactions Fragment -->
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/transactionsContainer"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        tools:layout="@layout/fragment_transactions" />
+        <!-- Balance Section -->
+        <include
+            android:id="@+id/balanceLayout"
+            layout="@layout/layout_balance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- Transactions Fragment -->
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/transactionsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            tools:layout="@layout/fragment_transactions" />
+
+    </LinearLayout>
 
     <!-- Add Person Button -->
     <Button
         android:id="@+id/btnAddPerson"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="@dimen/button_height"
-        android:layout_marginStart="@dimen/screen_padding"
+        android:layout_gravity="bottom|end"
         android:layout_marginEnd="@dimen/screen_padding"
-        android:layout_marginTop="@dimen/spacing_sm"
         android:layout_marginBottom="@dimen/spacing_lg"
         android:backgroundTint="@color/primary"
+        android:elevation="@dimen/spacing_xs"
+        android:paddingStart="@dimen/spacing_xl"
+        android:paddingEnd="@dimen/spacing_xl"
         android:text="@string/add_person_cta"
         android:textAllCaps="false"
         android:textColor="@color/text_white"
         android:textSize="@dimen/text_lg"
         android:textStyle="bold" />
 
-</LinearLayout>
+</FrameLayout>

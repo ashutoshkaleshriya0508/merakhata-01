@@ -1,17 +1,24 @@
 package com.book.mykhata
 
 import android.os.Bundle
+import android.view.ViewGroup
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.book.mykhata.databinding.ActivityMainBinding
 import com.book.mykhata.presentation.ui.bottomsheet.AddPersonBottomSheet
 import com.book.mykhata.presentation.ui.fragments.PersonListFragment
+import com.book.mykhata.presentation.viewmodel.PersonViewModel
 import com.book.mykhata.presentation.viewmodel.TransactionViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
@@ -22,6 +29,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
 
+    private val personViewModel: PersonViewModel by viewModels()
     private val transactionViewModel: TransactionViewModel by viewModels()
 
     private val currencyFormat: NumberFormat =
@@ -32,6 +40,7 @@ class MainActivity : AppCompatActivity() {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyWindowInsets()
 
         // Load Person List Fragment
         if (savedInstanceState == null) {
@@ -54,30 +63,65 @@ class MainActivity : AppCompatActivity() {
         observeTransactions()
     }
 
+    private fun applyWindowInsets() {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+
+        val initialLeft = binding.root.paddingLeft
+        val initialTop = binding.root.paddingTop
+        val initialRight = binding.root.paddingRight
+        val buttonInitialBottomMargin =
+            (binding.btnAddPerson.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(
+                initialLeft + insets.left,
+                initialTop + insets.top,
+                initialRight + insets.right,
+                0
+            )
+            binding.btnAddPerson.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = buttonInitialBottomMargin + insets.bottom
+            }
+            windowInsets
+        }
+    }
+
     private fun observeTransactions() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
 
-                transactionViewModel.allTransactions.collect { transactions ->
+                combine(
+                    personViewModel.persons,
+                    transactionViewModel.allTransactions
+                ) { persons, transactions ->
 
-                    // GIVEN = To Receive
-                    val totalReceive = transactions
-                        .filter { it.type == "GIVEN" }
-                        .sumOf { it.amountPaise }
+                    val activePersonIds = persons.mapTo(HashSet()) { it.id }
+                    val activeTransactions = transactions.filter { it.personId in activePersonIds }
 
-                    // RECEIVED = To Pay
-                    val totalPay = transactions
+                    val totalYouGot = activeTransactions
                         .filter { it.type == "RECEIVED" }
                         .sumOf { it.amountPaise }
 
-                    // Net Balance = Receive - Pay
-                    val netBalance = totalReceive - totalPay
+                    val totalYouGave = activeTransactions
+                        .filter { it.type == "GIVEN" }
+                        .sumOf { it.amountPaise }
+
+                    val netBalance = totalYouGave - totalYouGot
+
+                    Triple(totalYouGot, totalYouGave, netBalance)
+                }.collect { (totalYouGot, totalYouGave, netBalance) ->
 
                     binding.balanceLayout.tvToReceive.text =
-                        formatAmount(totalReceive)
+                        formatAmount(totalYouGot)
 
                     binding.balanceLayout.tvToPay.text =
-                        formatAmount(totalPay)
+                        formatAmount(totalYouGave)
 
                     val formattedNetAmount = formatAmount(abs(netBalance))
 

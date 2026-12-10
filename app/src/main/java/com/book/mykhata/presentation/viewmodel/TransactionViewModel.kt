@@ -8,6 +8,7 @@ import com.book.mykhata.domain.usecase.transaction.AddTransactionUseCase
 import com.book.mykhata.domain.usecase.transaction.DeleteTransactionUseCase
 import com.book.mykhata.domain.usecase.transaction.GetAllTransactionsUseCase
 import com.book.mykhata.domain.usecase.transaction.GetPersonBalanceUseCase
+import com.book.mykhata.domain.usecase.transaction.GetPersonTransactionHistoryUseCase
 import com.book.mykhata.domain.usecase.transaction.GetTransactionByIdUseCase
 import com.book.mykhata.domain.usecase.transaction.GetTransactionsByPersonUseCase
 import com.book.mykhata.domain.usecase.transaction.PersonBalance
@@ -22,6 +23,7 @@ import javax.inject.Inject
 class TransactionViewModel @Inject constructor(
     private val addTransactionUseCase: AddTransactionUseCase,
     private val getTransactionsByPersonUseCase: GetTransactionsByPersonUseCase,
+    private val getPersonTransactionHistoryUseCase: GetPersonTransactionHistoryUseCase,
     private val getTransactionByIdUseCase: GetTransactionByIdUseCase,
     private val updateTransactionUseCase: UpdateTransactionUseCase,
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
@@ -54,6 +56,12 @@ class TransactionViewModel @Inject constructor(
                 started = SharingStarted.WhileSubscribed(5000),
                 initialValue = emptyList()
             )
+
+    fun getPersonTransactionHistory(personId: String) =
+        getPersonTransactionHistoryUseCase(personId)
+
+    suspend fun getTransactionById(transactionId: String): TransactionEntity? =
+        getTransactionByIdUseCase(transactionId)
 
     fun addTransaction(transaction: TransactionEntity) {
         viewModelScope.launch {

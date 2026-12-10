@@ -1,17 +1,19 @@
-
 package com.book.mykhata.domain.usecase.person
 
 import com.book.mykhata.data.repository.PersonRepository
+import com.book.mykhata.data.repository.TransactionRepository
 import javax.inject.Inject
 
 class DeletePersonUseCase @Inject constructor(
-    private val repository: PersonRepository
+    private val personRepository: PersonRepository,
+    private val transactionRepository: TransactionRepository
 ) {
     suspend operator fun invoke(personId: String) {
         require(personId.isNotBlank()) {
             "Person ID cannot be empty"
         }
 
-        repository.deletePerson(personId)
+        transactionRepository.deleteTransactionsByPerson(personId)
+        personRepository.deletePerson(personId)
     }
 }

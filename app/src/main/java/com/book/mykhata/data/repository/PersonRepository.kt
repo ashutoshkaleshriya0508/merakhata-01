@@ -13,6 +13,9 @@ class PersonRepository @Inject constructor(
     suspend fun getPersonById(personId: String) =
         personDao.getPersonById(personId)
 
+    fun observePersonById(personId: String) =
+        personDao.observePersonById(personId)
+
     suspend fun insertPerson(person: PersonEntity) =
         personDao.insertPerson(person)
 

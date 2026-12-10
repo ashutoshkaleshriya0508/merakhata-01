@@ -1,7 +1,6 @@
 package com.book.mykhata.data.local.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -22,13 +21,16 @@ interface PersonDao {
         """
         SELECT * FROM persons
         WHERE isDeleted = 0
-        ORDER BY name ASC
+        ORDER BY createdAt DESC, rowid DESC
     """
     )
     fun getAllPersons(): Flow<List<PersonEntity>>
 
-    @Query("SELECT * FROM persons WHERE id = :personId LIMIT 1")
+    @Query("SELECT * FROM persons WHERE id = :personId AND isDeleted = 0 LIMIT 1")
     suspend fun getPersonById(personId: String): PersonEntity?
+
+    @Query("SELECT * FROM persons WHERE id = :personId AND isDeleted = 0 LIMIT 1")
+    fun observePersonById(personId: String): Flow<PersonEntity?>
 
     @Query("UPDATE persons SET isDeleted = 1, updatedAt = :updatedAt WHERE id = :personId")
     suspend fun softDeletePerson(personId: String, updatedAt: Long = System.currentTimeMillis())

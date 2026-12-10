@@ -12,6 +12,9 @@ class TransactionRepository @Inject constructor(
     fun getTransactionsByPerson(personId: String) =
         transactionDao.getTransactionsByPerson(personId)
 
+    fun getPersonTransactionHistory(personId: String) =
+        transactionDao.getPersonTransactionHistory(personId)
+
     fun getAllTransactions() =
         transactionDao.getAllTransactions()
 
@@ -26,6 +29,9 @@ class TransactionRepository @Inject constructor(
 
     suspend fun deleteTransaction(transactionId: String) =
         transactionDao.deleteTransaction(transactionId)
+
+    suspend fun deleteTransactionsByPerson(personId: String) =
+        transactionDao.softDeleteTransactionsByPerson(personId)
 
     fun getTotalGivenByPerson(personId: String) =
         transactionDao.getTotalGivenByPerson(personId)

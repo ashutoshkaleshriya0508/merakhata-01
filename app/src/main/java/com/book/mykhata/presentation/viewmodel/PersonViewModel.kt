@@ -9,6 +9,7 @@ import com.book.mykhata.domain.usecase.person.DeletePersonUseCase
 import com.book.mykhata.domain.usecase.person.GetAllPersonsUseCase
 import com.book.mykhata.domain.usecase.person.GetPersonByIdUseCase
 import com.book.mykhata.domain.usecase.person.IsPhoneNumberExistsUseCase
+import com.book.mykhata.domain.usecase.person.ObservePersonByIdUseCase
 import com.book.mykhata.domain.usecase.person.UpdatePersonUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,6 +22,7 @@ class PersonViewModel @Inject constructor(
     private val addPersonUseCase: AddPersonUseCase,
     private val getAllPersonsUseCase: GetAllPersonsUseCase,
     private val getPersonByIdUseCase: GetPersonByIdUseCase,
+    private val observePersonByIdUseCase: ObservePersonByIdUseCase,
     private val updatePersonUseCase: UpdatePersonUseCase,
     private val deletePersonUseCase: DeletePersonUseCase,
     private val isPhoneNumberExistsUseCase: IsPhoneNumberExistsUseCase
@@ -54,6 +56,9 @@ class PersonViewModel @Inject constructor(
     suspend fun getPersonById(personId: String): PersonEntity? {
         return getPersonByIdUseCase(personId)
     }
+
+    fun observePersonById(personId: String) =
+        observePersonByIdUseCase(personId)
 
     suspend fun isPhoneNumberExists(phone: String): Boolean {
         return isPhoneNumberExistsUseCase(phone)
