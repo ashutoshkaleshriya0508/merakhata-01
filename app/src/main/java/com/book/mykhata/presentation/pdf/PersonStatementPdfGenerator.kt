@@ -332,8 +332,8 @@ class PersonStatementPdfGenerator @Inject constructor(
         val openingColor = balanceColor(statement.openingBalancePaise)
         val netStatus = context.getString(
             when {
-                statement.netBalancePaise > 0L -> R.string.to_receive
-                statement.netBalancePaise < 0L -> R.string.to_pay
+                statement.netBalancePaise > 0L -> R.string.status_will_get
+                statement.netBalancePaise < 0L -> R.string.status_have_to_pay
                 else -> R.string.settled
             }
         )
@@ -393,6 +393,9 @@ class PersonStatementPdfGenerator @Inject constructor(
             val valuePaint = createPaint(11.5f, card.valueColor, bold = true)
             fitTextSize(valuePaint, card.value, cardWidth - 18f, minSize = 7.5f)
             val subtitlePaint = createPaint(7.5f, card.valueColor)
+            if (card.subtitle != null) {
+                fitTextSize(subtitlePaint, card.subtitle, cardWidth - 18f, minSize = 6.5f)
+            }
 
             canvas.drawText(card.title, left + 9f, startY + 17f, labelPaint)
             canvas.drawText(card.value, left + 9f, startY + 36f, valuePaint)

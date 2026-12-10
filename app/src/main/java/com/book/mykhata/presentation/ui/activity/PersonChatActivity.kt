@@ -30,6 +30,7 @@ import com.book.mykhata.presentation.viewmodel.PersonViewModel
 import com.book.mykhata.presentation.viewmodel.TransactionViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.text.DecimalFormat
 import kotlin.math.abs
@@ -293,38 +294,41 @@ class PersonChatActivity : AppCompatActivity() {
     private fun observeBalance() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                transactionViewModel
-                    .getPersonBalance(personId)
-                    .collect { balance ->
+                combine(
+                    personViewModel.observePersonById(personId),
+                    transactionViewModel.getPersonBalance(personId)
+                ) { person, balance ->
+                    person to balance
+                }.collect { (person, balance) ->
+                    val balancePaise =
+                        balance.totalGivenPaise -
+                                balance.totalReceivedPaise
 
-                        val balancePaise =
-                            balance.totalGivenPaise -
-                                    balance.totalReceivedPaise
+                    val formattedBalance = formatAmount(abs(balancePaise))
 
-                        val formattedBalance = formatAmount(abs(balancePaise))
-
-                        binding.tvChatBalance.text = when {
-                            balancePaise > 0L -> "+ $formattedBalance"
-                            balancePaise < 0L -> "- $formattedBalance"
-                            else -> formattedBalance
-                        }
-
-                        val balanceColor = ContextCompat.getColor(
-                            this@PersonChatActivity,
-                            when {
-                                balancePaise > 0L -> R.color.receive
-                                balancePaise < 0L -> R.color.pay
-                                else -> R.color.text_primary
-                            }
-                        )
-                        binding.tvChatBalance.setTextColor(balanceColor)
-
-                        binding.tvChatBalanceStatus.text = when {
-                            balancePaise > 0L -> getString(R.string.to_receive)
-                            balancePaise < 0L -> getString(R.string.to_pay)
-                            else -> getString(R.string.settled)
-                        }
+                    binding.tvChatBalance.text = when {
+                        balancePaise > 0L -> "+ $formattedBalance"
+                        balancePaise < 0L -> "- $formattedBalance"
+                        else -> formattedBalance
                     }
+
+                    val balanceColor = ContextCompat.getColor(
+                        this@PersonChatActivity,
+                        when {
+                            balancePaise > 0L -> R.color.receive
+                            balancePaise < 0L -> R.color.pay
+                            else -> R.color.text_primary
+                        }
+                    )
+                    binding.tvChatBalance.setTextColor(balanceColor)
+
+                    val personName = person?.name.orEmpty()
+                    binding.tvChatBalanceStatus.text = when {
+                        balancePaise > 0L -> getString(R.string.chat_balance_to_receive, personName)
+                        balancePaise < 0L -> getString(R.string.chat_balance_to_pay, personName)
+                        else -> getString(R.string.settled)
+                    }
+                }
             }
         }
     }

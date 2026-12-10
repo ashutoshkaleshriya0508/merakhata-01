@@ -8,6 +8,10 @@
     <string name="to_receive">To Receive</string>
     <string name="to_pay">To Pay</string>
     <string name="settled">Settled</string>
+    <string name="status_will_get">You will get</string>
+    <string name="status_have_to_pay">You have to pay</string>
+    <string name="net_balance_to_receive">You will get this amount</string>
+    <string name="net_balance_to_pay">You have to pay this amount</string>
     <string name="add_person_cta">+ Add Person</string>
 
     <!-- Transactions List & Filters -->
@@ -25,6 +29,8 @@
     <!-- Person Chat -->
     <string name="you_got">You Received</string>
     <string name="you_gave">You Sent</string>
+    <string name="chat_balance_to_receive">You will get this amount from %1$s</string>
+    <string name="chat_balance_to_pay">You have to pay this amount to %1$s</string>
     <string name="transaction_history">Transaction History</string>
     <string name="no_phone_number">No phone number</string>
     <string name="cd_back">Back</string>

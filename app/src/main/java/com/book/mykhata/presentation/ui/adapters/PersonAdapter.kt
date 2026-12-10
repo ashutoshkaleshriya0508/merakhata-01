@@ -49,8 +49,8 @@ class PersonAdapter(
             tvTransactionDate.text = item.date
 
             val colorRes = when (item.balanceStatus) {
-                root.context.getString(R.string.to_receive) -> R.color.receive
-                root.context.getString(R.string.to_pay) -> R.color.pay
+                root.context.getString(R.string.status_will_get) -> R.color.receive
+                root.context.getString(R.string.status_have_to_pay) -> R.color.pay
                 else -> R.color.text_secondary
             }
 

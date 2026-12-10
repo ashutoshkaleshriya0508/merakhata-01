@@ -140,6 +140,12 @@ class MainActivity : AppCompatActivity() {
                         }
                     )
                     binding.balanceLayout.tvNetBalance.setTextColor(netBalanceColor)
+
+                    binding.balanceLayout.tvNetBalanceStatus.text = when {
+                        netBalance > 0L -> getString(R.string.net_balance_to_receive)
+                        netBalance < 0L -> getString(R.string.net_balance_to_pay)
+                        else -> getString(R.string.settled)
+                    }
                 }
             }
         }

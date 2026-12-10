@@ -31,6 +31,15 @@
             android:textSize="@dimen/text_display"
             android:textStyle="bold" />
 
+        <TextView
+            android:id="@+id/tvNetBalanceStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:text="@string/settled"
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/text_sm" />
+
     </LinearLayout>
 
     <!-- Receive and Pay -->

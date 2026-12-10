@@ -171,8 +171,8 @@ class PersonListFragment : Fragment() {
                 }
 
                 val balanceStatus = when {
-                    balancePaise > 0 -> getString(R.string.to_receive)
-                    balancePaise < 0 -> getString(R.string.to_pay)
+                    balancePaise > 0 -> getString(R.string.status_will_get)
+                    balancePaise < 0 -> getString(R.string.status_have_to_pay)
                     else -> getString(R.string.settled)
                 }
 
@@ -303,8 +303,8 @@ class PersonListFragment : Fragment() {
 
             val matchesFilter = when (selectedFilter) {
                 FilterType.ALL -> true
-                FilterType.RECEIVE -> person.balanceStatus == getString(R.string.to_receive)
-                FilterType.PAY -> person.balanceStatus == getString(R.string.to_pay)
+                FilterType.RECEIVE -> person.balanceStatus == getString(R.string.status_will_get)
+                FilterType.PAY -> person.balanceStatus == getString(R.string.status_have_to_pay)
                 FilterType.SETTLED -> person.balanceStatus == getString(R.string.settled)
             }
 
